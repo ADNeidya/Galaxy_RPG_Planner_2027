@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027 Galaxy RPG Planner & Tracker — Aydian</title>
+<style>
+  :root {
+    --bg: #050714;
+    --bg-elev: rgba(14, 19, 42, 0.78);
+    --bg-card: rgba(18, 24, 52, 0.72);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --win: #10b981;
+    --warn: #f59e0b;
+    --err: #f43f5e;
+    --cyan: #06b6d4;
+    --violet: #8b5cf6;
+    --c-financial: #f59e0b;
+    --c-physical: #10b981;
+    --c-mental: #8b5cf6;
+    --c-environment: #06b6d4;
+    --c-physevo: #ef4444;
+    --c-intellec: #3b82f6;
+    --c-pro: #eab308;
+    --c-body: #ec4899;
+    --c-social: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #12173a 0%, #070a1c 45%, #03040c 100%);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  #starfield {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+  .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: rgba(8, 11, 28, 0.88);
+    backdrop-filter: blur(14px);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 12px; border-bottom: 1px solid var(--border); }
+  .brand-orb {
+    width: 34px; height: 34px; border-radius: 12px;
+    background: conic-gradient(from 120deg, #8b5cf6, #06b6d4, #10b981, #ec4899, #8b5cf6);
+    display: grid; place-items: center; font-weight: 900; color: #fff;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.55);
+  }
+  .brand h1 { font-size: 14px; letter-spacing: 0.3px; }
+  .brand span { font-size: 10px; color: var(--muted); display: block; }
+  .nav-group { display: flex; flex-direction: column; gap: 3px; }
+  .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 8px 8px 2px; font-weight: 700; }
+  .nav-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 10px; border-radius: 10px;
+    background: transparent; border: 1px solid transparent;
+    color: #cbd5e1; font-size: 12px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: all 0.16s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-btn.active { background: rgba(139, 92, 246, 0.22); border-color: rgba(139, 92, 246, 0.6); color: #fff; }
+  .nav-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+  .nav-pct { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+  .nav-pct.win { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(8, 11, 28, 0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .mobile-menu-btn {
+    display: none; background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 14px; cursor: pointer;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: rgba(15, 22, 46, 0.9); border: 1px solid var(--border); color: var(--text);
+  }
+  .pill.date { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.48); color: #a5f3fc; }
+  .pill.btn { cursor: pointer; transition: transform 0.14s, border-color 0.14s; }
+  .pill.btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
+  .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .dot.ok { background: var(--win); box-shadow: 0 0 8px var(--win); }
+  .dot.err { background: var(--err); box-shadow: 0 0 8px var(--err); }
+
+  .content { padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--bg-card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card.win {
+    border-color: rgba(16, 185, 129, 0.72);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.18), inset 0 0 12px rgba(16, 185, 129, 0.06);
+  }
+  .grid { display: grid; gap: 14px; }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 1080px) { .g-3, .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .g-2, .g-3, .g-4 { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: -275px; top: 0; z-index: 60; transition: left 0.22s ease; }
+    .sidebar.open { left: 0; }
+    .mobile-menu-btn { display: inline-flex; }
+  }
+
+  /* Controls */
+  button, select, input, textarea { font-family: inherit; color: var(--text); }
+  select, input[type="text"], input[type="number"], input[type="url"], input[type="date"], input[type="time"], textarea {
+    background: rgba(7, 10, 26, 0.85); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 9px; font-size: 12px; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: #8b5cf6; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+  }
+  .btn:hover { background: rgba(255,255,255,0.14); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+  .btn-win { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.6); color: #a7f3d0; }
+  .btn-win:hover { background: rgba(16,185,129,0.32); }
+  .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: rgba(167,139,250,0.6); color: #fff; }
+  .btn-cyan { background: rgba(6,182,212,0.18); border-color: rgba(6,182,212,0.55); color: #a5f3fc; }
+  .btn-danger { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.5); color: #fda4af; }
+
+  .bar-track { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    background: rgba(255,255,255,0.09); border: 1px solid var(--border);
+  }
+  .badge.win { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.6); color: #6ee7b7; }
+  .badge.lv { background: rgba(139,92,246,0.22); border-color: rgba(139,92,246,0.6); color: #ddd6fe; }
+
+  /* Goal row */
+  .goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .goal-title { font-size: 13px; font-weight: 800; }
+  .goal-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .log-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; padding: 4px 8px; border-radius: 8px;
+    background: rgba(7, 10, 26, 0.65); border: 1px solid rgba(148,163,184,0.14);
+    margin-top: 4px;
+  }
+
+  /* Shimeji corner widget */
+  #shimeji-widget {
+    position: fixed; right: 16px; bottom: 16px; z-index: 45;
+    width: 104px; height: 112px; cursor: grab; user-select: none; touch-action: none;
+    display: flex; flex-direction: column; align-items: center;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65));
+  }
+  #shimeji-widget:active { cursor: grabbing; }
+  @keyframes floatIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  @keyframes bounceHappy { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-12px) scale(1.06); } }
+  @keyframes pulseAura { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.08); } }
+  @keyframes exerciseMove { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes sparkleShift { 0%, 100% { filter: drop-shadow(0 0 4px rgba(139,92,246,0.6)); } 50% { filter: drop-shadow(0 0 12px rgba(6,182,212,0.95)); } }
+  .anim-float { animation: floatIdle 3.2s ease-in-out infinite; }
+  .anim-bounce { animation: bounceHappy 0.55s ease; }
+  .anim-ex { animation: exerciseMove 1.8s ease-in-out infinite; }
+  .anim-sparkle { animation: sparkleShift 2.2s ease-in-out infinite; }
+  .wardrobe-item.locked { opacity: 0.52; filter: grayscale(0.45); }
+  .wardrobe-item.locked .btn { cursor: not-allowed; }
+  .jar {
+    width: 68px; height: 96px; border: 2px solid rgba(251, 191, 36, 0.55);
+    border-radius: 10px 10px 18px 18px; position: relative; overflow: hidden;
+    background: rgba(15, 20, 40, 0.85); flex-shrink: 0;
+  }
+  .jar-fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    transition: height 0.4s ease;
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(2, 4, 14, 0.76);
+    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #0d122b; border: 1px solid var(--border); border-radius: 18px;
+    max-width: 620px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 18px;
+  }
+  #toast-wrap { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 95; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .toast {
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(12, 16, 38, 0.96); border: 1px solid var(--border); color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 10px; background: rgba(7, 10, 26, 0.6);
+    border: 1px solid rgba(148,163,184,0.14); margin-top: 6px; font-size: 12px;
+  }
+  .check-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+  .check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #10b981; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<div class="app">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-orb">✦</div>
+      <div>
+        <h1>2027 Galaxy RPG</h1>
+        <span>Being comfortable with myself</span>
+      </div>
+    </div>
+    <div id="nav-container"></div>
+    <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+      <div style="font-size:11px; color:var(--muted); display:flex; justify-content:space-between;">
+        <span>Aydian Lv.<strong id="sb-lv" style="color:#ddd6fe;">1</strong></span>
+        <span><strong id="sb-lv10" style="color:#6ee7b7;">0</strong>/3 to Lv+</span>
+      </div>
+      <button class="btn btn-sm btn-win" onclick="exportBackup()">↓ Export JSON Backup</button>
+      <label class="btn btn-sm btn-cyan" style="cursor:pointer;">
+        ↑ Import JSON Backup
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </label>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span id="live-date-badge" class="pill date">📅 Fri, Jan 1, 2027</span>
+        <select id="period-select" onchange="switchPeriod(this.value)" title="Active 2027 Month"></select>
+        <span id="trimester-badge" class="pill">T1 · Jan–Apr</span>
+      </div>
+      <div class="topbar-right">
+        <button id="lock-btn" class="pill btn" onclick="toggleRolloverLock()" title="Period-Rollover Lock">🔒 Rollover Locked</button>
+        <button id="storage-pill" class="pill btn" onclick="openStorageModal()" title="Storage Health & Test Save">
+          <span id="storage-dot" class="dot ok"></span>
+          <span id="storage-text">Healthy</span>
+        </button>
+        <button class="btn btn-sm btn-primary" onclick="navigate('wardrobe')">👑 Aydian</button>
+      </div>
+    </header>
+
+    <main id="view-root" class="content"></main>
+  </div>
+</div>
+
+<!-- Draggable Anime-Chibi Shimeji Widget -->
+<div id="shimeji-widget" title="Drag me around or click to bounce! — Aydian">
+  <div id="shimeji-svg-wrap" class="anim-float"></div>
+  <span id="shimeji-tag" class="badge lv" style="margin-top:-4px; font-size:9px;">Aydian Lv.1</span>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="modal-title" style="font-size:16px;">Details</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'galaxy_rpg_2027_v3_clean';
+  const MONTHS = ['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'];
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const CATEGORIES = [
+    { id: 'financial',   name: 'Financial stability',     color: '#f59e0b', icon: '💰' },
+    { id: 'physical',    name: 'Physical stability',      color: '#10b981', icon: '🌿' },
+    { id: 'mental',      name: 'Mental stability',        color: '#8b5cf6', icon: '🌙' },
+    { id: 'environment', name: 'Environment stability',   color: '#06b6d4', icon: '🏠' },
+    { id: 'physevo',     name: 'Physical evolution',      color: '#ef4444', icon: '⚔️' },
+    { id: 'intellec',    name: 'Intellectual evolution',  color: '#3b82f6', icon: '📚' },
+    { id: 'pro',         name: 'Professional evolution',  color: '#eab308', icon: '🎙️' },
+    { id: 'body',        name: 'Body presentation',       color: '#ec4899', icon: '✨' },
+    { id: 'social',      name: 'Social growth',           color: '#14b8a6', icon: '🐾' }
+  ];
+
+  const LINKS = {
+    expenses: 'https://drive.google.com/drive/folders/1cSuz-iUYdHiyDXDDXgjQcKC7xzK4OV3X',
+    factureTH: 'https://drive.google.com/drive/folders/1E8_AmKiCHABYbdcdXs8-S_8PBoiHg76C',
+    urssaf: 'https://www.autoentrepreneur.urssaf.fr/services/espace-personnel/mes-echeances-encours/calendrier-des-echeances',
+    registre: 'https://docs.google.com/spreadsheets/d/1GBKPWirBEDsVroVsNEaKmhK5IByMjVPz/edit?usp=drivesdk&ouid=101241270854177560206&rtpof=true&sd=true',
+    brainstorm: 'https://docs.google.com/document/d/1Spz34aytDJpsaTwXEQWbqnS3Hmb7zAVL-TBWwIEKO4w/edit?usp=drivesdk',
+    alters: 'https://drive.google.com/drive/folders/1tJuGaWdKp0cnGiuNHe_QslFZeYHQcSdW'
+  };
+
+  const FINANCE_CONCEPTS = [
+    'Compound interest & small monthly ETF investing',
+    'Emergency fund sizing (3–6 months essentials)',
+    'Auto-entrepreneur URSSAF social contributions & cotisations',
+    '50/30/20 budgeting adapted for irregular freelance income',
+    'Fixed vs. variable expenses audit',
+    'Zero-based monthly budget planning',
+    'Sinking funds for annual subscriptions & vet bills',
+    'Inflation & why idle cash loses purchasing power',
+    'Diversification across cash, bonds, and broad index ETFs',
+    'Tax-deductible mindset & invoice tracking hygiene',
+    'Negotiating recurring bills (internet, phone, insurance)',
+    'Setting automated payday transfers to savings'
+  ];
+
+  const EDS_STRETCHES = [
+    { name: 'Chin Tucks (Cervical)', desc: 'Sit tall, gently glide chin straight back for 5s × 5. No hyperextension.', pose: 'neck' },
+    { name: 'Seated Cat-Cow', desc: 'Hands on knees, softly round and lengthen mid-back slowly × 6.', pose: 'spine' },
+    { name: 'Shoulder Blade Squeezes', desc: 'Draw shoulder blades gently down & together for 5s × 6.', pose: 'shoulder' },
+    { name: 'Supported Chest Opener', desc: 'Hands behind hips on chair, open collarbone gently for 20s.', pose: 'chest' },
+    { name: 'Wrist Tendon Glides', desc: 'Slow straight → hook → tabletop → fist sequence × 5 each.', pose: 'wrist' },
+    { name: 'Seated Figure-4 Hip', desc: 'Ankle on opposite knee, hinge forward slightly 20s/side.', pose: 'hip' },
+    { name: 'Ankle Alphabet', desc: 'Trace A–Z slowly in the air with each foot (seated).', pose: 'ankle' },
+    { name: 'Wall Angel Slide', desc: 'Back against wall, glide elbows slowly without arching lower back × 6.', pose: 'shoulder' }
+  ];
+
+  const RHYTHM_EXERCISES = [
+    'Clap 4/4 quarter notes with steady vocal count (1-2-3-4)',
+    'Tap eighth notes on knees while humming a bass pulse',
+    'Simple beatbox groove: B (kick) – t (hat) – K (snare) – t',
+    'Off-beat clap on "&" counts (1 & 2 & 3 & 4 &)',
+    'Triplet feel tap (1-trip-let 2-trip-let) softly',
+    'Echo clapping: create a 1-bar pattern and repeat it cleanly',
+    'Syncopated vocal rhythm: "da-ba-da-BUM" on loop'
+  ];
+
+  const CODING_CHALLENGES = [
+    'Build a semantic HTML5 card with header, main, and footer tags.',
+    'Create a responsive 3-column CSS Grid gallery using only CSS.',
+    'Code an accessible HTML form with labels, email, and textarea.',
+    'Build a CSS-only toggle switch using a checkbox and label.',
+    'Create a clean pricing table with flexbox alignment.',
+    'Write an HTML <details>/<summary> FAQ accordion with 3 items.',
+    'Style a glowing neon button with hover and focus states.',
+    'Build a mini timeline list using semantic <ol> and CSS markers.'
+  ];
+
+  const MASC_HACKS = [
+    'Structured boxy jacket or overshirt to square the shoulders',
+    'Slightly lower collar/crew neck worn flat and crisp',
+    'Subtle darkened contour right under the cheekbones & jaw corner',
+    'Brush brows straight across & slightly thicker with clear gel',
+    'Wear watches/bracelets with thicker matte metal or leather bands',
+    'Cuff long sleeves neatly to the forearm for crisp angles',
+    'Straight-leg or relaxed tapered trousers worn at the hip',
+    'Keep nails short, clean, and matte (or dark flat polish)',
+    'Speak from the chest resonance with relaxed, slower endings',
+    'Open stance posture: feet hip-width, shoulders dropped back',
+    'Layer a plain tee under an unbuttoned flannel or work shirt',
+    'Choose heavier cotton/twill fabrics that hold straight lines',
+    'Subtle darker shadow along the brow bone for deeper-set eyes',
+    'Minimalist silver chain resting just below the collarbone',
+    'Tuck only the front center of a shirt (French tuck) for balance',
+    'Chunky boots or flat derby shoes to ground the silhouette',
+    'Unscented or woody/citrus fragrance notes (cedar, bergamot)',
+    'Use dry shampoo for textured, slightly messy volume at the crown',
+    'Keep hands calm in pockets or relaxed at sides when standing',
+    'High-contrast monochrome outfit (black/charcoal/slate)',
+    'Angular eyeglass frames (rectangular or geometric)',
+    'Drop shoulders gently when stressed to keep voice lower',
+    'Dark matte hoodie under a tailored dark coat',
+    'Clean side part or swept-back fringe to open the forehead'
+  ];
+
+  const VOICE_ATTRS = {
+    age: ['Young teen', '20s', 'Mid-30s', 'Weathered elder', 'Timeless entity'],
+    energy: ['Calm & hushed', 'Wry & playful', 'Commanding', 'Tired & raspy', 'Bright & earnest'],
+    quirk: ['Slight French cadence', 'Soft gravelly low-end', 'Crisp aristocrat diction', 'Whispered endings', 'Rapid thinker']
+  };
+
+  const HABIT_DEFS = {
+    morning: [
+      'Analyze night data', 'Feed pokémon', 'Feed cats 1/4 (8am)', 'Litter box',
+      'Sort dishes', 'Planning TH', 'Routine', 'Hair brush', 'Teeth brush',
+      'Mails', 'Gallery', 'Look for apparts', 'Care for Gertrude', 'Look at adds'
+    ],
+    afternoon: ['Feed cats 2/4 (2pm)', 'Planning TH', 'Dailies 7DS', 'Feed pokemon'],
+    evening: [
+      'Feed cats 3/4 (7pm)', 'Litter box', 'Look at adds',
+      { text: 'Maj facture TH', link: LINKS.factureTH, linkLabel: 'Drive Folder' },
+      'Clean dishes', 'Routine', 'Hair brush', 'Teeth brush', 'Prepare clothes for tomorrow', 'Feed pokemon'
+    ],
+    unrestricted: ['Voice training ex', 'Vacuum', 'Make up picture'],
+    weekly: ['Give availability TH (Monday)', 'Create 1 short video/post/character sheet', '7DS Cave', '7DS Demon King', '7DS Deity', "Trim cat's nails"],
+    firstMonth: [
+      { text: 'Declare AE income', link: LINKS.urssaf, linkLabel: 'URSSAF' },
+      'Actualize FT', 'Send facture TH',
+      { text: 'Update Registre de traitement', link: LINKS.registre, linkLabel: 'Sheet' },
+      'Update Budget', 'Update debt Ary'
+    ],
+    monthly: ['Groceries (1st half of month)', 'Groceries (2nd half of month)', 'Bedsheets wash']
+  };
+
+  const WARDROBE = {
+    outfits: [
+      { id: 'coat_default', name: 'Astral Vest', color: '#1e293b', req: 'Starter', check: () => true },
+      { id: 'coat_arlecchino', name: 'Crimson Knave Coat', color: '#991b1b', req: 'Complete 1 One-off Goal (Website, Prototype, or Clients)', check: (ctx) => ctx.oneOffWins >= 1 },
+      { id: 'coat_vanitas', name: 'Azure Grimoire Cloak', color: '#1d4ed8', req: 'Complete 2 One-off Goals or reach Aydian Lv. 2', check: (ctx) => ctx.oneOffWins >= 2 || ctx.aydianLv >= 2 },
+      { id: 'coat_oz', name: 'Abyss Noble Jacket', color: '#3f3f46', req: 'Complete 3 One-off Goals or reach Aydian Lv. 3', check: (ctx) => ctx.oneOffWins >= 3 || ctx.aydianLv >= 3 }
+    ],
+    hairs: [
+      { id: 'hair_default', name: 'Silver-Midnight Split', color: '#e2e8f0', req: 'Starter', check: () => true },
+      { id: 'hair_blue', name: 'Flowing Azure', color: '#38bdf8', req: 'Win 3+ Monthly/Tri/Sem goals or reach Aydian Lv. 2', check: (ctx) => ctx.monthlyTriSemWins >= 3 || ctx.aydianLv >= 2 },
+      { id: 'hair_gold', name: 'Spiky Blonde', color: '#fde047', req: 'Win 6+ Monthly/Tri/Sem goals or reach Aydian Lv. 3', check: (ctx) => ctx.monthlyTriSemWins >= 6 || ctx.aydianLv >= 3 },
+      { id: 'hair_black', name: 'Midnight Ahoge', color: '#1e293b', req: 'Win 9+ Monthly/Tri/Sem goals or reach Aydian Lv. 4', check: (ctx) => ctx.monthlyTriSemWins >= 9 || ctx.aydianLv >= 4 }
+    ],
+    effects: [
+      { id: 'fx_none', name: 'No Effect', req: 'Starter', check: () => true },
+      { id: 'fx_aura', name: 'Galaxy Aura Pulse', req: 'Win 2+ Monthly/Tri/Sem goals or reach Aydian Lv. 2', check: (ctx) => ctx.monthlyTriSemWins >= 2 || ctx.aydianLv >= 2 },
+      { id: 'fx_stars', name: 'Floating Stars', req: 'Win 5+ Monthly/Tri/Sem goals or reach Aydian Lv. 3', check: (ctx) => ctx.monthlyTriSemWins >= 5 || ctx.aydianLv >= 3 },
+      { id: 'fx_sparkle', name: 'Sparkling Shimeji', req: 'Win 8+ Monthly/Tri/Sem goals or reach Aydian Lv. 4', check: (ctx) => ctx.monthlyTriSemWins >= 8 || ctx.aydianLv >= 4 }
+    ],
+    accessories: [
+      { id: 'acc_none', name: 'None', req: 'Starter', check: () => true },
+      { id: 'acc_watch', name: 'Gold Pocket Watch', req: 'Win 6+ Weekly goals', check: (ctx) => ctx.weeklyWins >= 6 },
+      { id: 'acc_grimoire', name: 'Floating Grimoire', req: 'Win 10+ Weekly goals', check: (ctx) => ctx.weeklyWins >= 10 }
+    ],
+    slimeFaces: [
+      { id: 'sf_happy', name: 'Happy ^_^', req: 'Starter', check: () => true },
+      { id: 'sf_sleepy', name: 'Sleepy -_-', req: '3+ Daily Wins', check: (ctx) => ctx.dailyWins >= 3 },
+      { id: 'sf_determined', name: 'Determined >_<', req: '1+ Weekly Win', check: (ctx) => ctx.weeklyWins >= 1 },
+      { id: 'sf_pout', name: 'Shy / Pout •︵•', req: '5+ Total Wins', check: (ctx) => (ctx.dailyWins + ctx.weeklyWins + ctx.monthlyTriSemWins + ctx.oneOffWins) >= 5 },
+      { id: 'sf_sparkle', name: 'Sparkle ★_★', req: 'Aydian Lv. 2 or 2+ Skills Lv. 5', check: (ctx) => ctx.aydianLv >= 2 || ctx.lv5Count >= 2 },
+      { id: 'sf_smug', name: 'Smug ¬‿¬', req: '1+ Monthly Win or 10+ Total Wins', check: (ctx) => ctx.monthlyTriSemWins >= 1 || (ctx.dailyWins + ctx.weeklyWins + ctx.monthlyTriSemWins + ctx.oneOffWins) >= 10 }
+    ],
+    palettes: [
+      { id: 'pal_galaxy', name: 'Galaxy Violet', accent: '#8b5cf6', req: 'Starter', check: () => true },
+      { id: 'pal_crimson', name: 'Knave Crimson', accent: '#ef4444', req: 'Achieve 3+ Daily goal wins / streaks', check: (ctx) => ctx.dailyWins >= 3 },
+      { id: 'pal_emerald', name: 'Eden Emerald', accent: '#10b981', req: 'Achieve 5+ Daily goal wins / streaks', check: (ctx) => ctx.dailyWins >= 5 },
+      { id: 'pal_cyan', name: 'Azure Astral', accent: '#06b6d4', req: 'Achieve 8+ Daily goal wins / streaks', check: (ctx) => ctx.dailyWins >= 8 }
+    ]
+  };
+
+  function makeEmptyPeriod() {
+    return {
+      financial: { earned: 0, saved: 0, invested: 0, groceries: 0, noSavingsTaken: false, saleStatus: 'not_done', conceptDone: false, appsNote: '', appsChecked: false },
+      physical: { waterMl: 0, juiceMl: 0, sodaMl: 0, drinkLogs: [], stretchChecks: [false,false,false,false,false], stretchOffset: 0, steps: 0, mealsHome: 0, mealsResto: 0, mealsFast: 0, mealLogs: [], sleepLogs: [], offscreenMin: 0, periodAns: '', painLogs: [], postureCount: 0 },
+      mental: { readMin: 0, musicMin: 0, seriesLogs: [], gameMin: 0, journalDone: 0, journalGood: '', journalBad: '', stressLowDays: 0, moodAvg: 0, fatigueAvg: 0, hobbiesMin: 0 },
+      environment: { cleanApt: false, throwSell: false, vacuumCount: 0, trash: false, groceryList: false, freezer: false, cleanIpad: false, emailsMin: 0, passwords: false },
+      physevo: { upper: 0, arms: 0, legs: 0, measurements: '', measDone: false, mobLegs: 0, mobArms: 0, mobSpine: 0, flexDone: false, rhythmChecks: [false,false,false,false,false], rhythmBossWeek: false },
+      intellec: { adventure: false, langCat: 'Japanese', langListenMin: 0, langInteractMin: 0, codingDone: false, codingSec: 0, jlptMin: 0, writeTri: false, brainstorm: false, voiceDone: false, drawings: 0, foreignMusicMin: 0 },
+      pro: { companyMin: 0, gameIdeas: 0, website: false, castings: 0, prototype: false, charVoice: false, portfolio: false, clients: 0, ads: 0 },
+      body: { hairDone: false, hairLast: '', makeup: 0, outfitChecks: [false,false,false,false,false,false,false], nailArt: false, newClothesMin: 0, alterDone: false, mascDone: false, mascIdx: 0, newStylesMin: 0, cleanAcc: false },
+      social: { catLogs: [], roommateActivity: '', roommateDate: '', talkMin: 0, socialLogs: [], phoneLogs: [], outing: false, call: false, movieNight: false, aryManaged: false },
+      habits: {}
+    };
+  }
+
+  function makeInitialState() {
+    const periods = {};
+    MONTHS.forEach(m => { periods[m] = makeEmptyPeriod(); });
+    return {
+      activePeriod: '2027-01',
+      rolloverLocked: true,
+      oneOffs: { website: false, prototype: false, clients: false, ads: false, gameIdeasDone: 0 },
+      xpMap: {},
+      wardrobe: { outfit: 'coat_default', hair: 'hair_default', effect: 'fx_none', acc: 'acc_none', slimeFace: 'sf_happy', palette: 'pal_galaxy' },
+      libraries: { books: [], music: [], series: [], games: [], hobbies: [], castings: [], ads: [], portfolio: [] },
+      periods
+    };
+  }
+
+  let state = makeInitialState();
+  let storageHealth = { ok: true, lastSaved: null, err: '' };
+  let activeView = 'dashboard';
+  let codingTimer = { running: false, id: null, sec: 0 };
+
+  function safeSetText(id, text) {
+    try { const el = document.getElementById(id); if (el) el.textContent = text; } catch (_) {}
+  }
+
+  function toast(msg, color = '#8b5cf6') {
+    try {
+      const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.borderColor = color;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch (_) {} }, 2600);
+    } catch (_) {}
+  }
+
+  function testStorage() {
+    try {
+      const k = '__galaxy_rpg_probe__';
+      localStorage.setItem(k, '1');
+      const v = localStorage.getItem(k);
+      localStorage.removeItem(k);
+      if (v !== '1') throw new Error('Read/write mismatch');
+      storageHealth.ok = true;
+      storageHealth.err = '';
+      return true;
+    } catch (err) {
+      storageHealth.ok = false;
+      storageHealth.err = (err && err.message) ? err.message : 'localStorage blocked';
+      return false;
+    }
+  }
+
+  function getStorageKB() {
+    try { return (((localStorage.getItem(STORAGE_KEY) || '').length * 2) / 1024).toFixed(1); } catch (_) { return '0.0'; }
+  }
+
+  function updateStorageUI() {
+    const dot = document.getElementById('storage-dot');
+    const txt = document.getElementById('storage-text');
+    const pill = document.getElementById('storage-pill');
+    if (!dot || !txt || !pill) return;
+    if (storageHealth.ok) {
+      dot.className = 'dot ok';
+      txt.textContent = storageHealth.lastSaved ? `Healthy · ${storageHealth.lastSaved}` : 'Healthy';
+      pill.style.borderColor = 'rgba(16,185,129,0.5)';
+    } else {
+      dot.className = 'dot err';
+      txt.textContent = 'Storage Warning!';
+      pill.style.borderColor = 'rgba(244,63,94,0.7)';
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageHealth.ok = true;
+      storageHealth.err = '';
+      storageHealth.lastSaved = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      storageHealth.ok = false;
+      storageHealth.err = (err && err.message) ? err.message : 'Save failed';
+      toast('Storage blocked! Export JSON backup.', '#f43f5e');
+    }
+    updateStorageUI();
+    updateSidebarStats();
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.periods) {
+          state = Object.assign(makeInitialState(), parsed);
+          MONTHS.forEach(m => { if (!state.periods[m]) state.periods[m] = makeEmptyPeriod(); });
+        }
+      }
+      storageHealth.ok = true;
+    } catch (err) {
+      storageHealth.ok = false;
+      storageHealth.err = (err && err.message) ? err.message : 'Load failed';
+    }
+  }
+
+  // XP & Skill Levels with FULL ROLLBACK
+  function addXP(key, delta) {
+    try {
+      const cur = Number(state.xpMap[key] || 0);
+      const next = Math.max(0, cur + delta);
+      state.xpMap[key] = next;
+      if (delta > 0) bounceShimeji();
+      saveState();
+    } catch (_) {}
+  }
+
+  function getSkillLevel(key) {
+    const xp = Number(state.xpMap[key] || 0);
+    return Math.max(1, Math.min(20, 1 + Math.floor(xp / 100)));
+  }
+
+  function getAydianStats() {
+    let lv10Count = 0;
+    let lv5Count = 0;
+    Object.keys(state.xpMap || {}).forEach(k => {
+      const lv = getSkillLevel(k);
+      if (lv >= 10) lv10Count++;
+      if (lv >= 5) lv5Count++;
+    });
+    const level = 1 + Math.floor(lv10Count / 3);
+    const totalXP = Object.values(state.xpMap || {}).reduce((a, b) => a + Number(b || 0), 0);
+    return { level, lv10Count, lv5Count, toNext: 3 - (lv10Count % 3), totalXP };
+  }
+
+  function getUnlockContext() {
+    const p = getPeriod();
+    const st = getAydianStats();
+    const oneOffWins = [state.oneOffs.website, state.oneOffs.prototype, state.oneOffs.clients, state.oneOffs.ads].filter(Boolean).length;
+    const f = p.financial, ph = p.physical, m = p.mental, e = p.environment, pe = p.physevo, i = p.intellec, pr = p.pro, b = p.body, s = p.social;
+
+    const dailyWins = [
+      Number(ph.waterMl || 0) >= 200,
+      (ph.stretchChecks || []).filter(Boolean).length >= 5,
+      ph.steps >= 5000,
+      (ph.mealsHome + ph.mealsResto + ph.mealsFast) >= 2,
+      Boolean(ph.periodAns),
+      (ph.painLogs || []).length > 0,
+      ph.postureCount >= 3,
+      m.gameMin >= 30,
+      s.aryManaged
+    ].filter(Boolean).length;
+
+    const weeklyWins = [
+      (ph.sleepLogs || []).filter(l => l.durHrs >= 7).length >= 3,
+      ph.offscreenMin >= 120,
+      m.readMin >= 240,
+      m.musicMin >= 300,
+      (m.seriesLogs || []).filter(x => x.cat === 'Anime').reduce((a, x) => a + x.min, 0) >= 60,
+      m.journalDone >= 3,
+      m.stressLowDays >= 3,
+      m.moodAvg >= 5,
+      m.fatigueAvg > 0 && m.fatigueAvg <= 6,
+      m.hobbiesMin >= 60,
+      e.cleanApt, e.vacuumCount >= 3, e.trash, e.groceryList, e.freezer,
+      pe.upper >= 1, pe.arms >= 1, pe.legs >= 1, pe.mobLegs >= 1, pe.mobArms >= 1, pe.mobSpine >= 1, pe.flexDone,
+      (pe.rhythmChecks || []).filter(Boolean).length >= 5,
+      i.adventure, (i.langListenMin >= 30 && i.langInteractMin >= 15), (i.codingDone || i.codingSec >= 1800), i.brainstorm, i.voiceDone, i.foreignMusicMin >= 15,
+      pr.companyMin >= 180, pr.charVoice, pr.portfolio,
+      b.hairDone, b.makeup >= 2, (b.outfitChecks || []).some(Boolean), b.mascDone, b.cleanAcc,
+      s.talkMin >= 30, s.call
+    ].filter(Boolean).length;
+
+    const monthlyTriSemWins = [
+      f.earned >= 700, f.saved >= 100, f.invested >= 20, (f.groceries > 0 && f.groceries <= 80),
+      f.noSavingsTaken, (f.saleStatus === 'done' || f.saleStatus === 'not_needed'), f.conceptDone, f.appsChecked,
+      e.throwSell, e.cleanIpad, e.emailsMin >= 120, e.passwords,
+      pe.measDone, i.jlptMin >= 45, i.writeTri, i.drawings >= 1,
+      pr.castings >= 1, b.nailArt, b.newClothesMin >= 60, b.alterDone, b.newStylesMin >= 60,
+      Boolean(s.roommateActivity), s.outing, s.movieNight
+    ].filter(Boolean).length;
+
+    return { aydianLv: st.level, lv5Count: st.lv5Count, oneOffWins, dailyWins, weeklyWins, monthlyTriSemWins };
+  }
+
+  function isWardrobeUnlocked(group, id) {
+    const item = (WARDROBE[group] || []).find(it => it.id === id);
+    if (!item) return false;
+    return Boolean(item.check(getUnlockContext()));
+  }
+
+  function enforceWardrobeLocks() {
+    if (!state.wardrobe) state.wardrobe = {};
+    const map = [
+      { group: 'outfits', field: 'outfit', def: 'coat_default' },
+      { group: 'hairs', field: 'hair', def: 'hair_default' },
+      { group: 'effects', field: 'effect', def: 'fx_none' },
+      { group: 'accessories', field: 'acc', def: 'acc_none' },
+      { group: 'slimeFaces', field: 'slimeFace', def: 'sf_happy' },
+      { group: 'palettes', field: 'palette', def: 'pal_galaxy' }
+    ];
+    let reverted = false;
+    map.forEach(m => {
+      const cur = state.wardrobe[m.field] || m.def;
+      if (!isWardrobeUnlocked(m.group, cur)) {
+        state.wardrobe[m.field] = m.def;
+        reverted = true;
+      }
+    });
+    if (reverted) {
+      saveState();
+      toast('Locked cosmetic reverted to Starter default.', '#f59e0b');
+    }
+  }
+
+  function getTrimesterLabel(ym) {
+    const m = parseInt((ym || '2027-01').split('-')[1], 10);
+    if (m <= 4) return 'T1 · Jan–Apr';
+    if (m <= 8) return 'T2 · May–Aug';
+    return 'T3 · Sep–Dec';
+  }
+
+  function getPeriod() {
+    if (!state.periods[state.activePeriod]) state.periods[state.activePeriod] = makeEmptyPeriod();
+    return state.periods[state.activePeriod];
+  }
+
+  function calcHabitsRate(p) {
+    const total = Object.values(HABIT_DEFS).reduce((sum, arr) => sum + arr.length, 0);
+    const done = Object.values((p && p.habits) || {}).filter(Boolean).length;
+    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  }
+
+  // Scoring for all 9 categories (9 goals each = 81)
+  function calcCategoryWins(catId, p) {
+    let w = 0;
+    if (catId === 'financial') {
+      const f = p.financial;
+      if (f.earned >= 700) w++;
+      if (f.saved >= 100) w++;
+      if (f.invested >= 20) w++;
+      if (f.groceries > 0 && f.groceries <= 80) w++;
+      if (f.noSavingsTaken) w++;
+      if (f.saleStatus === 'done' || f.saleStatus === 'not_needed') w++;
+      if (f.conceptDone) w++;
+      if (f.appsChecked) w++;
+      if (f.earned >= 700 && f.saved >= 100) w++;
+    } else if (catId === 'physical') {
+      const ph = p.physical;
+      if (Number(ph.waterMl || 0) >= 200) w++; // STRICT >=200ml WATER-only win
+      if ((ph.stretchChecks || []).filter(Boolean).length >= 5) w++;
+      if (ph.steps >= 5000) w++;
+      if ((ph.mealsHome + ph.mealsResto + ph.mealsFast) >= 2) w++;
+      if ((ph.sleepLogs || []).filter(l => l.durHrs >= 7).length >= 3) w++;
+      if (ph.offscreenMin >= 120) w++;
+      if (ph.periodAns === 'yes' || ph.periodAns === 'no') w++;
+      if ((ph.painLogs || []).length > 0) w++;
+      if (ph.postureCount >= 3) w++;
+    } else if (catId === 'mental') {
+      const m = p.mental;
+      if (m.readMin >= 240) w++;
+      if (m.musicMin >= 300) w++;
+      if ((m.seriesLogs || []).filter(x => x.cat === 'Anime').reduce((a, x) => a + x.min, 0) >= 60) w++;
+      if (m.gameMin >= 30) w++;
+      if (m.journalDone >= 3) w++;
+      if (m.stressLowDays >= 3) w++;
+      if (m.moodAvg >= 5) w++;
+      if (m.fatigueAvg > 0 && m.fatigueAvg <= 6) w++;
+      if (m.hobbiesMin >= 60) w++;
+    } else if (catId === 'environment') {
+      const e = p.environment;
+      if (e.cleanApt) w++;
+      if (e.throwSell) w++;
+      if (e.vacuumCount >= 3) w++;
+      if (e.trash) w++;
+      if (e.groceryList) w++;
+      if (e.freezer) w++;
+      if (e.cleanIpad) w++;
+      if (e.emailsMin >= 120) w++;
+      if (e.passwords) w++;
+    } else if (catId === 'physevo') {
+      const pe = p.physevo;
+      if (pe.upper >= 1) w++;
+      if (pe.arms >= 1) w++;
+      if (pe.legs >= 1) w++;
+      if (pe.measDone) w++;
+      if (pe.mobLegs >= 1) w++;
+      if (pe.mobArms >= 1) w++;
+      if (pe.mobSpine >= 1) w++;
+      if (pe.flexDone) w++;
+      if ((pe.rhythmChecks || []).filter(Boolean).length >= 5) w++;
+    } else if (catId === 'intellec') {
+      const i = p.intellec;
+      if (i.adventure) w++;
+      if (i.langListenMin >= 30 && i.langInteractMin >= 15) w++;
+      if (i.codingDone || i.codingSec >= 1800) w++;
+      if (i.jlptMin >= 45) w++;
+      if (i.writeTri) w++;
+      if (i.brainstorm) w++;
+      if (i.voiceDone) w++;
+      if (i.drawings >= 1) w++;
+      if (i.foreignMusicMin >= 15) w++;
+    } else if (catId === 'pro') {
+      const pr = p.pro;
+      if (pr.companyMin >= 180) w++;
+      if (pr.gameIdeas >= 2 || state.oneOffs.gameIdeasDone >= 2) w++;
+      if (pr.website || state.oneOffs.website) w++;
+      if (pr.castings >= 1) w++;
+      if (pr.prototype || state.oneOffs.prototype) w++;
+      if (pr.charVoice) w++;
+      if (pr.portfolio) w++;
+      if (pr.clients >= 1 || state.oneOffs.clients) w++;
+      if (pr.ads >= 3 || state.oneOffs.ads) w++;
+    } else if (catId === 'body') {
+      const b = p.body;
+      if (b.hairDone) w++;
+      if (b.makeup >= 2) w++;
+      if ((b.outfitChecks || []).some(Boolean)) w++;
+      if (b.nailArt) w++;
+      if (b.newClothesMin >= 60) w++;
+      if (b.alterDone) w++;
+      if (b.mascDone) w++;
+      if (b.newStylesMin >= 60) w++;
+      if (b.cleanAcc) w++;
+    } else if (catId === 'social') {
+      const s = p.social;
+      const catTot = (s.catLogs || []).reduce((a, b) => a + b.min, 0);
+      const smTot = (s.socialLogs || []).reduce((a, b) => a + b.min, 0);
+      const prod = (s.phoneLogs || []).filter(l => l.group === 'Productive').reduce((a, b) => a + b.min, 0);
+      const unprod = (s.phoneLogs || []).filter(l => l.group === 'Unproductive').reduce((a, b) => a + b.min, 0);
+      if (catTot >= 15) w++;
+      if (s.roommateActivity) w++;
+      if (s.talkMin >= 30) w++;
+      if (smTot > 0 && smTot <= 60) w++;
+      if (prod > unprod && prod > 0) w++;
+      if (s.outing) w++;
+      if (s.call) w++;
+      if (s.movieNight) w++;
+      if (s.aryManaged) w++;
+    }
+    const pct = Math.round((w / 9) * 100);
+    return { wins: w, pct, isWin: pct >= 75 };
+  }
+
+  // Anime-Chibi Aydian SVG with redesigned hair & starter Mini Blue Slime companion
+  function renderSlimeSVG(faceId) {
+    let face = '';
+    if (faceId === 'sf_sleepy') {
+      face = `<path d="M90 95 L95 95 M99 95 L104 95" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>
+              <text x="105" y="86" fill="#e2e8f0" font-size="7" font-weight="700">z</text>`;
+    } else if (faceId === 'sf_determined') {
+      face = `<path d="M89 92 L95 95 L89 98 M105 92 L99 95 L105 98" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (faceId === 'sf_pout') {
+      face = `<circle cx="92" cy="95" r="1.4" fill="#0f172a"/><circle cx="102" cy="95" r="1.4" fill="#0f172a"/>
+              <path d="M95 99 Q97 97 99 99" fill="none" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>
+              <ellipse cx="89" cy="98" rx="2.2" ry="1.2" fill="#fda4af" opacity="0.7"/>
+              <ellipse cx="105" cy="98" rx="2.2" ry="1.2" fill="#fda4af" opacity="0.7"/>`;
+    } else if (faceId === 'sf_sparkle') {
+      face = `<text x="89" y="97" fill="#fde047" font-size="8" font-weight="900">★</text>
+              <text x="98" y="97" fill="#fde047" font-size="8" font-weight="900">★</text>
+              <ellipse cx="88" cy="99" rx="2" ry="1.1" fill="#fda4af" opacity="0.8"/>
+              <ellipse cx="106" cy="99" rx="2" ry="1.1" fill="#fda4af" opacity="0.8"/>`;
+    } else if (faceId === 'sf_smug') {
+      face = `<path d="M89 94 L95 94 L93 96 M99 94 L105 94 L103 96" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M94 98 Q98 101 101 97.5" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>`;
+    } else {
+      // sf_happy (Starter)
+      face = `<path d="M89 95 Q92 91.5 95 95 M99 95 Q102 91.5 105 95" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="88.5" cy="97.5" rx="2.3" ry="1.2" fill="#fda4af" opacity="0.75"/>
+              <ellipse cx="105.5" cy="97.5" rx="2.3" ry="1.2" fill="#fda4af" opacity="0.75"/>`;
+    }
+    return `
+      <g class="anim-float" style="animation-duration:2.6s;">
+        <ellipse cx="97" cy="96" rx="14" ry="10.5" fill="#38bdf8" stroke="#11131a" stroke-width="2"/>
+        <ellipse cx="93" cy="90" rx="5" ry="2.6" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 93 90)"/>
+        ${face}
+      </g>`;
+  }
+
+  function renderHairBack(hairId) {
+    if (hairId === 'hair_blue') {
+      // Flowing Azure (Rimuru-inspired long silky locks)
+      return `<path d="M27 52 C24 20, 96 20, 93 52 L98 92 C92 96, 86 90, 84 82 L82 74 L38 74 L36 82 C34 90, 28 96, 22 92 Z" fill="#38bdf8" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M30 56 L26 88 M90 56 L94 88" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>`;
+    }
+    if (hairId === 'hair_gold') {
+      // Spiky Blonde (Oz-inspired rounded tousled back volume)
+      return `<path d="M30 52 C26 24, 94 24, 90 52 L93 68 C89 72, 83 70, 80 65 L40 65 C37 70, 31 72, 27 68 Z" fill="#fde047" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+    if (hairId === 'hair_black') {
+      // Midnight Ahoge (Vanitas-inspired dark navy layered back + blue earring hint)
+      return `<path d="M29 52 C25 22, 95 22, 91 52 L94 74 C90 78, 84 74, 82 68 L38 68 C36 74, 30 78, 26 74 Z" fill="#1e293b" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M84 64 L84 70" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="84" cy="72" r="2.2" fill="#38bdf8" stroke="#11131a" stroke-width="1"/>`;
+    }
+    // hair_default: Silver-Midnight Split (Arlecchino-inspired smooth layered bob)
+    return `<path d="M28 52 C25 22, 95 22, 92 52 L95 72 C91 77, 84 75, 81 70 L39 70 C36 75, 29 77, 25 72 Z" fill="#e2e8f0" stroke="#11131a" stroke-width="2.4" stroke-linejoin="round"/>`;
+  }
+
+  function renderHairFront(hairId) {
+    if (hairId === 'hair_blue') {
+      return `
+        <path d="M32 52 C32 24, 88 24, 88 52 C85 45, 78 39, 71 42 C68 48, 63 50, 60 41 C57 50, 52 48, 49 42 C42 39, 35 45, 32 52 Z" fill="#38bdf8" stroke="#11131a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M34 48 C30 60, 32 72, 37 78 C39 68, 39 58, 41 49 Z" fill="#38bdf8" stroke="#11131a" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M86 48 C90 60, 88 72, 83 78 C81 68, 81 58, 79 49 Z" fill="#38bdf8" stroke="#11131a" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M40 36 Q60 28 80 36" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
+    }
+    if (hairId === 'hair_gold') {
+      return `
+        <path d="M32 51 C31 24, 89 24, 88 51 C84 44, 79 39, 73 43 C70 48, 66 47, 63 40 C58 47, 53 47, 49 40 C44 45, 37 44, 32 51 Z" fill="#fde047" stroke="#11131a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M46 28 Q52 21 58 26" fill="#fde047" stroke="#11131a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M34 46 C31 54, 33 61, 37 64 C38 57, 38 52, 40 46 Z" fill="#fde047" stroke="#11131a" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M86 46 C89 54, 87 61, 83 64 C82 57, 82 52, 80 46 Z" fill="#fde047" stroke="#11131a" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M42 35 Q60 29 76 35" fill="none" stroke="#fef9c3" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>`;
+    }
+    if (hairId === 'hair_black') {
+      return `
+        <path d="M32 51 C31 24, 89 24, 88 51 C84 45, 77 40, 71 45 C67 49, 62 48, 59 41 C54 48, 49 48, 45 43 C39 43, 35 46, 32 51 Z" fill="#1e293b" stroke="#11131a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M58 28 C58 17, 68 14, 71 21 C67 21, 63 23, 62 28 Z" fill="#1e293b" stroke="#11131a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M34 46 C31 56, 33 64, 37 68 C39 60, 39 54, 41 47 Z" fill="#1e293b" stroke="#11131a" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M86 46 C89 56, 87 64, 83 68 C81 60, 81 54, 79 47 Z" fill="#1e293b" stroke="#11131a" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M42 36 Q60 30 78 36" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>`;
+    }
+    // hair_default: Silver-Midnight Split (Arlecchino-inspired smooth layered bob + dark inner streak)
+    return `
+      <path d="M32 52 C31 23, 89 23, 88 52 C84 45, 76 40, 69 44 C64 49, 59 48, 55 39 C51 47, 45 47, 41 42 C36 44, 34 48, 32 52 Z" fill="#e2e8f0" stroke="#11131a" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M34 46 C31 58, 33 68, 38 72 C40 62, 40 54, 42 46 Z" fill="#e2e8f0" stroke="#11131a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M86 46 C89 58, 87 68, 82 72 C80 62, 80 54, 78 46 Z" fill="#e2e8f0" stroke="#11131a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M48 27 C45 36, 43 46, 43 58" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M42 35 Q60 28 78 35" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.78"/>`;
+  }
+
+  function renderAydianSVG(size = 96) {
+    const coat = (WARDROBE.outfits.find(o => o.id === state.wardrobe.outfit) || WARDROBE.outfits[0]).color;
+    const pal = (WARDROBE.palettes.find(p => p.id === state.wardrobe.palette) || WARDROBE.palettes[0]).accent;
+    const hairId = state.wardrobe.hair || 'hair_default';
+    const acc = state.wardrobe.acc;
+    const slimeFace = state.wardrobe.slimeFace || 'sf_happy';
+    const fx = state.wardrobe.effect || 'fx_none';
+    const fxClass = fx === 'fx_sparkle' ? 'anim-sparkle' : '';
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 120 120" class="${fxClass}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="auraG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${pal}" stop-opacity="${fx === 'fx_aura' ? '0.7' : '0.35'}"/>
+            <stop offset="100%" stop-color="${pal}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        ${fx !== 'fx_none' ? `<circle cx="60" cy="62" r="52" fill="url(#auraG)" style="animation:pulseAura 2.6s ease-in-out infinite"/>` : ''}
+        ${fx === 'fx_stars' ? `<text x="14" y="28" fill="#fde047" font-size="14">✦</text><text x="96" y="34" fill="#a5f3fc" font-size="12">✦</text><text x="18" y="88" fill="#c4b5fd" font-size="10">✦</text>` : ''}
+        <!-- Body / Coat -->
+        <path d="M40 78 L80 78 L86 108 L34 108 Z" fill="${coat}" stroke="#11131a" stroke-width="2.5"/>
+        <path d="M54 78 L60 92 L66 78 Z" fill="#f8fafc"/>
+        <rect x="57" y="88" width="6" height="10" rx="2" fill="${pal}"/>
+        <!-- Legs -->
+        <rect x="44" y="106" width="10" height="8" rx="3" fill="#11131a"/>
+        <rect x="66" y="106" width="10" height="8" rx="3" fill="#11131a"/>
+        <!-- Hair back -->
+        ${renderHairBack(hairId)}
+        <!-- Face -->
+        <circle cx="60" cy="54" r="24" fill="#fde6d8" stroke="#11131a" stroke-width="2.2"/>
+        <!-- Eyes (Arlecchino X + bright highlight) -->
+        <ellipse cx="50" cy="56" rx="5" ry="6" fill="#11131a"/>
+        <ellipse cx="70" cy="56" rx="5" ry="6" fill="#11131a"/>
+        <path d="M48 54 L52 58 M52 54 L48 58" stroke="#ef4444" stroke-width="1.6"/>
+        <path d="M68 54 L72 58 M72 54 L68 58" stroke="#ef4444" stroke-width="1.6"/>
+        <circle cx="48.5" cy="53.5" r="1.4" fill="#fff"/>
+        <circle cx="68.5" cy="53.5" r="1.4" fill="#fff"/>
+        <!-- Blush & Smile -->
+        <ellipse cx="42" cy="63" rx="3.5" ry="1.8" fill="#fda4af" opacity="0.6"/>
+        <ellipse cx="78" cy="63" rx="3.5" ry="1.8" fill="#fda4af" opacity="0.6"/>
+        <path d="M55 66 Q60 70 65 66" fill="none" stroke="#11131a" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Hair front bangs -->
+        ${renderHairFront(hairId)}
+        <!-- Starter Mini Blue Slime Companion (always beside Aydian) -->
+        ${renderSlimeSVG(slimeFace)}
+        <!-- Optional Weekly Accessory -->
+        ${acc === 'acc_watch' ? `<circle cx="26" cy="78" r="8" fill="#fbbf24" stroke="#11131a" stroke-width="2"/><path d="M26 78 L26 74 M26 78 L29 78" stroke="#11131a" stroke-width="1.4"/>` : ''}
+        ${acc === 'acc_grimoire' ? `<rect x="14" y="64" width="16" height="20" rx="2" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="1.5"/>` : ''}
+      </svg>
+    `;
+  }
+
+  function updateShimeji() {
+    const wrap = document.getElementById('shimeji-svg-wrap');
+    if (wrap) wrap.innerHTML = renderAydianSVG(88);
+    safeSetText('shimeji-tag', `Aydian Lv.${getAydianStats().level}`);
+  }
+
+  function bounceShimeji() {
+    const wrap = document.getElementById('shimeji-svg-wrap');
+    if (!wrap) return;
+    wrap.classList.remove('anim-bounce');
+    void wrap.offsetWidth;
+    wrap.classList.add('anim-bounce');
+    setTimeout(() => { wrap.classList.remove('anim-bounce'); }, 600);
+  }
+
+  function initShimejiDrag() {
+    const el = document.getElementById('shimeji-widget');
+    if (!el) return;
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    const start = (x, y) => {
+      dragging = true;
+      const r = el.getBoundingClientRect();
+      sx = x; sy = y; ox = r.left; oy = r.top;
+    };
+    const move = (x, y) => {
+      if (!dragging) return;
+      el.style.left = Math.max(4, Math.min(window.innerWidth - 110, ox + (x - sx))) + 'px';
+      el.style.top = Math.max(4, Math.min(window.innerHeight - 116, oy + (y - sy))) + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+    };
+    const end = () => { dragging = false; };
+    el.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+    window.addEventListener('mouseup', end);
+    el.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (dragging && e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', end);
+    el.addEventListener('click', () => { bounceShimeji(); toast('Aydian cheers you on! ✦', '#8b5cf6'); });
+  }
+
+  // Inline SVG helpers
+  function poseSVG(type) {
+    return `<svg width="46" height="46" viewBox="0 0 48 48" style="flex-shrink:0; background:rgba(7,10,26,0.7); border-radius:10px; border:1px solid var(--border);">
+      <circle cx="24" cy="11" r="5" fill="#10b981"/>
+      ${type === 'neck' ? `<path d="M24 16 L24 32 M16 24 L32 24" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/><path d="M18 11 L12 11" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>` :
+        type === 'spine' ? `<path d="M14 28 Q24 14 34 28" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/>` :
+        `<path d="M24 16 L24 32 M14 22 L34 22 M24 32 L17 42 M24 32 L31 42" stroke="#6ee7b7" stroke-width="2.6" stroke-linecap="round"/>`}
+    </svg>`;
+  }
+
+  function renderSleepGraph(logs) {
+    // 18:00 to 10:00 (16h = 960min) -> red lines at 20:30 (150m) and 06:00 (720m)
+    const toX = hhmm => {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      let [h, m] = hhmm.split(':').map(Number);
+      let mins = h * 60 + m;
+      if (mins < 18 * 60) mins += 1440;
+      const rel = Math.max(0, Math.min(960, mins - 18 * 60));
+      return (rel / 960) * 100;
+    };
+    const r1 = toX('20:30'), r2 = toX('06:00');
+    const bars = (logs || []).slice(0, 7).map((l, idx) => {
+      const x1 = toX(l.bed), x2 = toX(l.wake);
+      const y = 18 + idx * 14;
+      const inside = x1 >= r1 && x2 <= r2;
+      return `<rect x="${Math.min(x1,x2)}%" y="${y}" width="${Math.max(2, Math.abs(x2-x1))}%" height="8" rx="4" fill="${inside ? '#10b981' : '#f43f5e'}"/>`;
+    }).join('');
+    return `<svg width="100%" height="${Math.max(54, 24 + (logs||[]).slice(0,7).length * 14)}" style="background:rgba(7,10,26,0.7); border-radius:10px; border:1px solid var(--border); margin-top:6px;">
+      <line x1="${r1}%" y1="0" x2="${r1}%" y2="100%" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <line x1="${r2}%" y1="0" x2="${r2}%" y2="100%" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <text x="${r1+1}%" y="11" fill="#fda4af" font-size="9">20:30</text>
+      <text x="${r2-12}%" y="11" fill="#fda4af" font-size="9">06:00</text>
+      ${bars || `<text x="50%" y="32" text-anchor="middle" fill="#64748b" font-size="10">Log bedtime & wake time to plot</text>`}
+    </svg>`;
+  }
+
+  // Navigation
+  function renderNav() {
+    const p = getPeriod();
+    const core = [
+      { id: 'dashboard', name: 'Master Dashboard', icon: '✦' },
+      { id: 'habits', name: 'Daily & Recurring Habits', icon: '📋' },
+      { id: 'radar', name: 'Expiring Soon Radar', icon: '⏳' },
+      { id: 'history', name: 'History & Year Recap', icon: '📅' },
+      { id: 'achievements', name: 'Achievements', icon: '🏆' },
+      { id: 'wardrobe', name: 'Aydian Wardrobe', icon: '👑' }
+    ];
+    let html = `<div class="nav-group"><div class="nav-label">Command</div>`;
+    core.forEach(c => {
+      html += `<button class="nav-btn ${activeView === c.id ? 'active' : ''}" onclick="window.app.navigate('${c.id}')">
+        <span>${c.icon} ${c.name}</span>
+      </button>`;
+    });
+    html += `</div><div class="nav-group"><div class="nav-label">9 Secondary Goals</div>`;
+    CATEGORIES.forEach(cat => {
+      const sc = calcCategoryWins(cat.id, p);
+      html += `<button class="nav-btn ${activeView === cat.id ? 'active' : ''}" onclick="window.app.navigate('${cat.id}')">
+        <span style="display:flex;align-items:center;gap:7px;"><span class="nav-dot" style="background:${cat.color}"></span>${cat.icon} ${cat.name}</span>
+        <span class="nav-pct ${sc.isWin ? 'win' : ''}">${sc.pct}%</span>
+      </button>`;
+    });
+    html += `</div>`;
+    const box = document.getElementById('nav-container');
+    if (box) box.innerHTML = html;
+  }
+
+  function updateSidebarStats() {
+    const st = getAydianStats();
+    safeSetText('sb-lv', st.level);
+    safeSetText('sb-lv10', `${st.lv10Count % 3}`);
+    updateShimeji();
+  }
+
+  function gCard(title, sub, isWin, color, skillKey, body) {
+    const lv = getSkillLevel(skillKey);
+    return `<div class="card ${isWin ? 'win' : ''}" style="border-top:3px solid ${color};">
+      <div class="goal-head">
+        <div>
+          <div class="goal-title">${title}</div>
+          <div class="goal-sub">${sub}</div>
+        </div>
+        <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+          <span class="badge lv">Lv.${lv}</span>
+          ${isWin ? `<span class="badge win">WIN</span>` : ''}
+        </div>
+      </div>
+      ${body}
+    </div>`;
+  }
+
+  // Views
+  function viewDashboard() {
+    const p = getPeriod();
+    const st = getAydianStats();
+    const catStats = CATEGORIES.map(c => ({ c, s: calcCategoryWins(c.id, p) }));
+    const winningCats = catStats.filter(x => x.s.isWin).length;
+    const masterPct = Math.round((winningCats / 9) * 100);
+    const hab = calcHabitsRate(p);
+
+    return `
+      <div class="card ${masterPct >= 75 ? 'win' : ''}" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div>${renderAydianSVG(84)}</div>
+          <div>
+            <h2 style="font-size:20px;">Main Goal: Being comfortable with myself</h2>
+            <p style="font-size:12px; color:var(--muted); margin-top:3px;">
+              Aydian Lv.<strong style="color:#ddd6fe;">${st.level}</strong> · ${st.totalXP} Total XP · ${st.lv10Count} goals at Lv.10 (${st.toNext} more for Lv.${st.level + 1})
+            </p>
+            <div style="margin-top:8px; width:280px; max-width:72vw;">
+              <div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:${masterPct}%; background:linear-gradient(90deg,#8b5cf6,#10b981);"></div></div>
+              <div style="font-size:11px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between;">
+                <span>${winningCats}/9 secondary goals ≥75%</span>
+                <strong style="color:${masterPct >= 75 ? '#6ee7b7' : '#e2e8f0'}">${masterPct}%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-cyan" onclick="window.app.navigate('habits')">📋 Habits (${hab.pct}%)</button>
+          <button class="btn btn-win" onclick="window.app.navigate('history')">📅 Year Recap</button>
+        </div>
+      </div>
+
+      <div class="grid g-3">
+        ${catStats.map(({ c, s }) => `
+          <div class="card ${s.isWin ? 'win' : ''}" style="cursor:pointer; border-top:3px solid ${c.color};" onclick="window.app.navigate('${c.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${c.icon} ${c.name}</strong>
+              <span class="badge ${s.isWin ? 'win' : ''}">${s.wins}/9 · ${s.pct}%</span>
+            </div>
+            <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" style="width:${s.pct}%; background:${c.color};"></div></div>
+            <div style="font-size:11px; color:var(--muted); margin-top:6px;">${s.isWin ? '✓ Threshold reached (≥75%)' : `Need ${Math.max(0, 7 - s.wins)} more goal wins`}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function viewHabits() {
+    const p = getPeriod();
+    const groups = [
+      { id: 'morning', title: '🌅 Morning Habits' },
+      { id: 'afternoon', title: '☀️ Afternoon Habits' },
+      { id: 'evening', title: '🌙 Evening Habits' },
+      { id: 'unrestricted', title: '⏳ Unrestricted by Time' },
+      { id: 'weekly', title: '📆 Weekly General Habits' },
+      { id: 'firstMonth', title: '1️⃣ 1st of Each Month' },
+      { id: 'monthly', title: '🗓️ Monthly General Habits' }
+    ];
+    const rate = calcHabitsRate(p);
+    return `
+      <div class="card ${rate.pct >= 75 ? 'win' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div><h2>Daily & Recurring Habits</h2><p style="font-size:12px; color:var(--muted);">Separated from the 81 goals · Included in History & Recap</p></div>
+          <span class="badge ${rate.pct >= 75 ? 'win' : 'lv'}">${rate.done}/${rate.total} · ${rate.pct}%</span>
+        </div>
+      </div>
+      <div class="grid g-2">
+        ${groups.map(g => `
+          <div class="card">
+            <h3 style="font-size:14px; margin-bottom:8px;">${g.title}</h3>
+            ${HABIT_DEFS[g.id].map((item, idx) => {
+              const key = `${g.id}_${idx}`;
+              const checked = Boolean((p.habits || {})[key]);
+              const label = typeof item === 'string' ? item : item.text;
+              const link = typeof item === 'object' && item.link ? `<a class="btn btn-sm btn-cyan" href="${item.link}" target="_blank" rel="noopener">↗ ${item.linkLabel}</a>` : '';
+              return `<div class="check-row">
+                <label><input type="checkbox" ${checked ? 'checked' : ''} onchange="window.app.toggleHabit('${key}', this.checked)"/><span>${label}</span></label>
+                ${link}
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function viewCategory(catId) {
+    const cat = CATEGORIES.find(c => c.id === catId);
+    const p = getPeriod();
+    const sc = calcCategoryWins(catId, p);
+    let inner = '';
+
+    if (catId === 'financial') {
+      const f = p.financial;
+      const jarPct = Math.min(100, Math.round((f.earned / 700) * 100));
+      const mIdx = Math.max(0, parseInt(state.activePeriod.split('-')[1], 10) - 1);
+      inner = `<div class="grid g-3">
+        ${gCard('1. Make 700€/month', `${f.earned}€ / 700€`, f.earned >= 700, cat.color, 'fin_1', `
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="jar"><div class="jar-fill" style="height:${jarPct}%"></div></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+              <input id="fin-earn" type="number" value="${f.earned}" />
+              <button class="btn btn-sm btn-win" onclick="window.app.setNum('financial','earned','fin-earn','fin_1')">Save Amount</button>
+            </div>
+          </div>`)}
+        ${gCard('2. Save up 100€/month', `${f.saved}€ / 100€`, f.saved >= 100, cat.color, 'fin_2', `<div style="display:flex;gap:6px;"><input id="fin-save" type="number" value="${f.saved}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('financial','saved','fin-save','fin_2')">Save</button></div>`)}
+        ${gCard('3. Invest 20€/month', `${f.invested}€ / 20€`, f.invested >= 20, cat.color, 'fin_3', `<div style="display:flex;gap:6px;"><input id="fin-inv" type="number" value="${f.invested}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('financial','invested','fin-inv','fin_3')">Save</button></div>`)}
+        ${gCard('4. Groceries ≤ 80€', `${f.groceries}€`, f.groceries > 0 && f.groceries <= 80, cat.color, 'fin_4', `<div style="display:flex;gap:6px;"><input id="fin-groc" type="number" value="${f.groceries}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('financial','groceries','fin-groc','fin_4')">Save</button></div>`)}
+        ${gCard('5. No savings taken', 'Record expenses & verify', f.noSavingsTaken, cat.color, 'fin_5', `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${f.noSavingsTaken?'checked':''} onchange="window.app.toggleGoal('financial','noSavingsTaken',this.checked,'fin_5')"/> Confirmed</label><a class="btn btn-sm btn-cyan" href="${LINKS.expenses}" target="_blank" rel="noopener">↗ Record expenses</a></div>`)}
+        ${gCard('6. Unused objects sale', 'Monthly check', f.saleStatus !== 'not_done', cat.color, 'fin_6', `<select onchange="window.app.setSaleStatus(this.value)" style="width:100%"><option value="not_done" ${f.saleStatus==='not_done'?'selected':''}>Not done</option><option value="not_needed" ${f.saleStatus==='not_needed'?'selected':''}>Not needed</option><option value="done" ${f.saleStatus==='done'?'selected':''}>Done</option></select>`)}
+        ${gCard('7. Learn 1 finance concept', FINANCE_CONCEPTS[mIdx], f.conceptDone, cat.color, 'fin_7', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${f.conceptDone?'checked':''} onchange="window.app.toggleGoal('financial','conceptDone',this.checked,'fin_7')"/> Learned this month</label>`)}
+        ${gCard('8. Check & manage savings', 'Amounts across apps', f.appsChecked, cat.color, 'fin_8', `<textarea rows="2" placeholder="Bank / Savings apps..." style="width:100%;margin-bottom:6px;" onchange="window.app.setText('financial','appsNote',this.value)">${f.appsNote||''}</textarea><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${f.appsChecked?'checked':''} onchange="window.app.toggleGoal('financial','appsChecked',this.checked,'fin_8')"/> Checked monthly</label>`)}
+        ${gCard('9. Bonus Balance Check', 'Earned ≥700€ & Saved ≥100€', f.earned >= 700 && f.saved >= 100, cat.color, 'fin_9', `<p style="font-size:11px;color:var(--muted);">Auto-validates when both Earning and Saving goals are met.</p>`)}
+      </div>`;
+    } else if (catId === 'physical') {
+      const ph = p.physical;
+      const wMl = Number(ph.waterMl || 0), jMl = Number(ph.juiceMl || 0), sMl = Number(ph.sodaMl || 0);
+      const maxD = Math.max(200, wMl, jMl, sMl);
+      const wWin = wMl >= 200;
+      const mTot = ph.mealsHome + ph.mealsResto + ph.mealsFast;
+      const off = (new Date().getDate() + (ph.stretchOffset || 0)) % EDS_STRETCHES.length;
+      const daily5 = Array.from({ length: 5 }, (_, i) => EDS_STRETCHES[(off + i) % EDS_STRETCHES.length]);
+      inner = `<div class="grid g-3">
+        ${gCard('1. Amount drunk (Water WIN)', wWin ? `Water: ${wMl}/200ml · WIN!` : `Water: ${wMl}/200ml (need ${200 - wMl}ml)`, wWin, cat.color, 'ph_1', `
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <select id="d-cat" style="flex:1"><option value="water">💧 Water</option><option value="juice">🍊 Juice</option><option value="soda">🥤 Soda</option></select>
+            <input id="d-amt" type="number" value="100" style="width:62px"/>
+            <button class="btn btn-sm btn-win" onclick="window.app.logDrink()">+ Log</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:10px;">
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:44px;color:#67e8f9">Water</span><div class="bar-track" style="flex:1;height:6px;"><div class="bar-fill" style="width:${Math.round(wMl/maxD*100)}%;background:#06b6d4"></div></div><span>${wMl}ml</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:44px;color:#fdba74">Juice</span><div class="bar-track" style="flex:1;height:6px;"><div class="bar-fill" style="width:${Math.round(jMl/maxD*100)}%;background:#f97316"></div></div><span>${jMl}ml</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:44px;color:#f9a8d4">Soda</span><div class="bar-track" style="flex:1;height:6px;"><div class="bar-fill" style="width:${Math.round(sMl/maxD*100)}%;background:#ec4899"></div></div><span>${sMl}ml</span></div>
+          </div>
+          ${(ph.drinkLogs||[]).slice(0,4).map((l,i)=>`<div class="log-item"><span>${l.cat}: +${l.amt}ml</span><button class="btn btn-sm btn-danger" onclick="window.app.delDrink(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('2. Body stretch (5 daily)', `${(ph.stretchChecks||[]).filter(Boolean).length}/5 done`, (ph.stretchChecks||[]).filter(Boolean).length >= 5, cat.color, 'ph_2', `
+          <details><summary style="cursor:pointer;font-size:12px;color:#6ee7b7;font-weight:700;">Expand 5 EDS-safe stretches</summary>
+            ${daily5.map((s,i)=>`<div class="check-row">${poseSVG(s.pose)}<label style="flex-direction:column;align-items:flex-start;gap:2px;"><span style="display:flex;gap:6px;align-items:center;"><input type="checkbox" ${ph.stretchChecks[i]?'checked':''} onchange="window.app.toggleStretch(${i},this.checked)"/><strong>${s.name}</strong></span><span style="font-size:10px;color:var(--muted)">${s.desc}</span></label></div>`).join('')}
+          </details>`)}
+        ${gCard('3. Steps tracker', `${ph.steps} steps (${(ph.steps/1000).toFixed(2)} km)`, ph.steps >= 5000, cat.color, 'ph_3', `<div style="display:flex;gap:6px;"><input id="ph-steps" type="number" value="${ph.steps}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('physical','steps','ph-steps','ph_3')">Save</button></div>`)}
+        ${gCard('4. Meals (≥2 win)', `Total: ${mTot} (H:${ph.mealsHome} R:${ph.mealsResto} F:${ph.mealsFast})`, mTot >= 2, cat.color, 'ph_4', `
+          <div style="display:flex;gap:4px;"><select id="m-cat" style="flex:1"><option value="home">Home Cooked</option><option value="resto">Restaurant</option><option value="fast">Fast Food</option></select><button class="btn btn-sm btn-win" onclick="window.app.logMeal()">+ Log</button></div>
+          ${(ph.mealLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.cat}</span><button class="btn btn-sm btn-danger" onclick="window.app.delMeal(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('5. Sleep (20:30–06:00)', `${(ph.sleepLogs||[]).filter(l=>l.durHrs>=7).length}/3 nights ≥7h`, (ph.sleepLogs||[]).filter(l=>l.durHrs>=7).length >= 3, cat.color, 'ph_5', `
+          <div style="display:flex;gap:4px;"><input id="sl-bed" type="time" value="22:30" style="flex:1"/><input id="sl-wake" type="time" value="06:00" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.logSleep()">+</button></div>
+          ${renderSleepGraph(ph.sleepLogs)}
+          ${(ph.sleepLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.bed}→${l.wake} (${l.durHrs.toFixed(1)}h)</span><button class="btn btn-sm btn-danger" onclick="window.app.delSleep(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('6. Off-screen productive', `${ph.offscreenMin} / 120 min`, ph.offscreenMin >= 120, cat.color, 'ph_6', `<div style="display:flex;gap:6px;"><input id="ph-off" type="number" value="${ph.offscreenMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('physical','offscreenMin','ph-off','ph_6')">Save</button></div>`)}
+        ${gCard('7. Period check', ph.periodAns ? `Answered: ${ph.periodAns}` : 'Daily check', Boolean(ph.periodAns), cat.color, 'ph_7', `<div style="display:flex;gap:6px;"><button class="btn btn-sm ${ph.periodAns==='yes'?'btn-win':''}" onclick="window.app.setPeriodAns('yes')">Yes</button><button class="btn btn-sm ${ph.periodAns==='no'?'btn-win':''}" onclick="window.app.setPeriodAns('no')">No</button></div>`)}
+        ${gCard('8. Pain level (0–10)', `${(ph.painLogs||[]).length} logs`, (ph.painLogs||[]).length > 0, cat.color, 'ph_8', `
+          <div style="display:flex;gap:4px;"><select id="pn-cat" style="flex:1"><option>Chronic</option><option>Period</option><option>Wound</option><option>Sick</option></select><input id="pn-val" type="number" min="0" max="10" value="3" style="width:52px"/><button class="btn btn-sm btn-win" onclick="window.app.logPain()">+</button></div>
+          ${(ph.painLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.cat}: ${l.val}/10</span><button class="btn btn-sm btn-danger" onclick="window.app.delPain(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('9. Posture check (≥3)', `${ph.postureCount} / 3`, ph.postureCount >= 3, cat.color, 'ph_9', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('physical','postureCount',1,'ph_9')">+1</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('physical','postureCount',-1,'ph_9')">-1</button></div>`)}
+      </div>`;
+    } else if (catId === 'mental') {
+      const m = p.mental;
+      const animeMin = (m.seriesLogs || []).filter(s => s.cat === 'Anime').reduce((a, b) => a + b.min, 0);
+      inner = `<div class="grid g-3">
+        ${gCard('1. Reading (≥4h/wk)', `${m.readMin} / 240 min`, m.readMin >= 240, cat.color, 'mn_1', `<div style="display:flex;gap:6px;"><input id="mn-r" type="number" value="${m.readMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','readMin','mn-r','mn_1')">Save</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('books','Virtual Library')">Library</button></div>`)}
+        ${gCard('2. Music (≥5h/wk)', `${m.musicMin} / 300 min`, m.musicMin >= 300, cat.color, 'mn_2', `<div style="display:flex;gap:6px;"><input id="mn-m" type="number" value="${m.musicMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','musicMin','mn-m','mn_2')">Save</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('music','Virtual Playlist')">Playlist</button></div>`)}
+        ${gCard('3. Series (Anime ≥60m)', `Anime: ${animeMin} / 60 min`, animeMin >= 60, cat.color, 'mn_3', `
+          <div style="display:flex;gap:4px;"><select id="sr-cat" style="flex:1"><option>Anime</option><option>RL</option><option>Animated</option></select><input id="sr-min" type="number" value="25" style="width:56px"/><button class="btn btn-sm btn-win" onclick="window.app.logSeries()">+</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('series','Watch Library')">Lib</button></div>
+          ${(m.seriesLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.cat}: ${l.min}m</span><button class="btn btn-sm btn-danger" onclick="window.app.delSeries(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('4. Videogames (≥30m/d)', `${m.gameMin} / 30 min`, m.gameMin >= 30, cat.color, 'mn_4', `<div style="display:flex;gap:6px;"><input id="mn-g" type="number" value="${m.gameMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','gameMin','mn-g','mn_4')">Save</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('games','Game Library')">Lib</button></div>`)}
+        ${gCard('5. 1 Good / 1 Bad', `${m.journalDone} / 3 entries`, m.journalDone >= 3, cat.color, 'mn_5', `<input placeholder="Good thing..." value="${m.journalGood||''}" style="width:100%;margin-bottom:4px;" onchange="window.app.setText('mental','journalGood',this.value)"/><input placeholder="Bad thing..." value="${m.journalBad||''}" style="width:100%;margin-bottom:6px;" onchange="window.app.setText('mental','journalBad',this.value)"/><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('mental','journalDone',1,'mn_5')">+1 Done</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('mental','journalDone',-1,'mn_5')">-1</button></div>`)}
+        ${gCard('6. Stress <5 (≥3d/wk)', `${m.stressLowDays} / 3 days`, m.stressLowDays >= 3, cat.color, 'mn_6', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('mental','stressLowDays',1,'mn_6')">+1 Day</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('mental','stressLowDays',-1,'mn_6')">-1</button></div>`)}
+        ${gCard('7. Mood avg (≥5)', `Avg: ${m.moodAvg}`, m.moodAvg >= 5, cat.color, 'mn_7', `<div style="display:flex;gap:6px;"><input id="mn-md" type="number" min="0" max="10" value="${m.moodAvg}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','moodAvg','mn-md','mn_7')">Save</button></div>`)}
+        ${gCard('8. Fatigue avg (≤6)', `Avg: ${m.fatigueAvg}`, m.fatigueAvg > 0 && m.fatigueAvg <= 6, cat.color, 'mn_8', `<div style="display:flex;gap:6px;"><input id="mn-ft" type="number" min="0" max="10" value="${m.fatigueAvg}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','fatigueAvg','mn-ft','mn_8')">Save</button></div>`)}
+        ${gCard('9. Other hobbies (≥1h)', `${m.hobbiesMin} / 60 min`, m.hobbiesMin >= 60, cat.color, 'mn_9', `<div style="display:flex;gap:6px;"><input id="mn-hb" type="number" value="${m.hobbiesMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('mental','hobbiesMin','mn-hb','mn_9')">Save</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('hobbies','Hobbies Library')">Lib</button></div>`)}
+      </div>`;
+    } else if (catId === 'environment') {
+      const e = p.environment;
+      const chk = (t, k, sk) => gCard(t, e[k] ? 'Done' : 'Pending', e[k], cat.color, sk, `<label style="display:flex;gap:8px;align-items:center;font-size:12px;"><input type="checkbox" ${e[k]?'checked':''} onchange="window.app.toggleGoal('environment','${k}',this.checked,'${sk}')"/> Completed</label>`);
+      inner = `<div class="grid g-3">
+        ${chk('1. Clean up appart (weekly)', 'cleanApt', 'en_1')}
+        ${chk('2. Throw / Sell (trimester)', 'throwSell', 'en_2')}
+        ${gCard('3. Vacuum (≥3/wk)', `${e.vacuumCount} / 3`, e.vacuumCount >= 3, cat.color, 'en_3', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('environment','vacuumCount',1,'en_3')">+1</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('environment','vacuumCount',-1,'en_3')">-1</button></div>`)}
+        ${chk('4. Throw trash (weekly)', 'trash', 'en_4')}
+        ${chk('5. Grocery list (weekly)', 'groceryList', 'en_5')}
+        ${chk('6. Freezer reorganize', 'freezer', 'en_6')}
+        ${chk('7. Clean iPad (monthly)', 'cleanIpad', 'en_7')}
+        ${gCard('8. Sort emails (≥2h/mo)', `${e.emailsMin} / 120 min`, e.emailsMin >= 120, cat.color, 'en_8', `<div style="display:flex;gap:6px;"><input id="en-em" type="number" value="${e.emailsMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('environment','emailsMin','en-em','en_8')">Save</button></div>`)}
+        ${chk('9. Update passwords (sem.)', 'passwords', 'en_9')}
+      </div>`;
+    } else if (catId === 'physevo') {
+      const pe = p.physevo;
+      const exCard = (t, k, sk) => {
+        const lv = getSkillLevel(sk);
+        return gCard(t, `EDS-safe · Target ${8 + lv} reps`, pe[k] >= 1, cat.color, sk, `
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="anim-ex">${poseSVG('spine')}</div>
+            <div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('physevo','${k}',1,'${sk}')">+1 Set</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('physevo','${k}',-1,'${sk}')">-1</button></div>
+          </div>`);
+      };
+      inner = `<div class="grid g-3">
+        ${exCard('1. Upper body', 'upper', 'pe_1')}
+        ${exCard('2. Arms', 'arms', 'pe_2')}
+        ${exCard('3. Legs', 'legs', 'pe_3')}
+        ${gCard('4. Measurements (mo)', pe.measDone ? 'Logged' : 'Pending', pe.measDone, cat.color, 'pe_4', `<div style="display:flex;gap:6px;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${pe.measDone?'checked':''} onchange="window.app.toggleGoal('physevo','measDone',this.checked,'pe_4')"/> Done</label><button class="btn btn-sm btn-cyan" onclick="window.app.openMeasGuide()">Guide</button></div>`)}
+        ${exCard('5. Mobility legs/hips', 'mobLegs', 'pe_5')}
+        ${exCard('6. Mobility arms', 'mobArms', 'pe_6')}
+        ${exCard('7. Mobility spine', 'mobSpine', 'pe_7')}
+        ${gCard('8. Flexibility skill', 'Weekly random focus', pe.flexDone, cat.color, 'pe_8', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${pe.flexDone?'checked':''} onchange="window.app.toggleGoal('physevo','flexDone',this.checked,'pe_8')"/> Trained this week</label>`)}
+        ${gCard('9. Rhythm growth (5 ex)', `${(pe.rhythmChecks||[]).filter(Boolean).length}/5 ${pe.rhythmBossWeek ? '· BOSS WEEK' : ''}`, (pe.rhythmChecks||[]).filter(Boolean).length >= 5, cat.color, 'pe_9', `
+          <details><summary style="cursor:pointer;font-size:12px;color:#fda4af;font-weight:700;">Show 5 weekly exercises</summary>
+            ${RHYTHM_EXERCISES.slice(0,5).map((r,i)=>`<div class="check-row"><label><input type="checkbox" ${pe.rhythmChecks[i]?'checked':''} onchange="window.app.toggleRhythm(${i},this.checked)"/><span>${r}</span></label></div>`).join('')}
+            <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="window.app.toggleBossWeek()">Toggle Boss Week</button>
+          </details>`)}
+      </div>`;
+    } else if (catId === 'intellec') {
+      const i = p.intellec;
+      const ch = CODING_CHALLENGES[(getSkillLevel('in_3') - 1) % CODING_CHALLENGES.length];
+      inner = `<div class="grid g-3">
+        ${gCard('1. Adventure skill', 'Weekly random try', i.adventure, cat.color, 'in_1', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${i.adventure?'checked':''} onchange="window.app.toggleGoal('intellec','adventure',this.checked,'in_1')"/> Tried this week</label>`)}
+        ${gCard('2. Foreign language', `${i.langCat} · L:${i.langListenMin}m I:${i.langInteractMin}m`, i.langListenMin>=30 && i.langInteractMin>=15, cat.color, 'in_2', `
+          <select onchange="window.app.setText('intellec','langCat',this.value)" style="width:100%;margin-bottom:6px;">${['Japanese','Spanish','English','Korean','Other'].map(l=>`<option ${i.langCat===l?'selected':''}>${l}</option>`).join('')}</select>
+          <div style="display:flex;gap:4px;"><input id="in-ll" type="number" value="${i.langListenMin}" placeholder="Listen" style="flex:1"/><input id="in-li" type="number" value="${i.langInteractMin}" placeholder="AI Talk" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.saveLang()">Save</button></div>`)}
+        ${gCard('3. Coding (HTML + Timer)', `${Math.floor(i.codingSec/60)}m ${i.codingSec%60}s`, i.codingDone || i.codingSec >= 1800, cat.color, 'in_3', `
+          <p style="font-size:11px;color:#93c5fd;margin-bottom:6px;">${ch}</p>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="btn btn-sm btn-win" onclick="window.app.startTimer()">▶ Start</button>
+            <button class="btn btn-sm" onclick="window.app.pauseTimer()">⏸ Pause</button>
+            <button class="btn btn-sm btn-danger" onclick="window.app.resetTimer()">↺ Reset</button>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${i.codingDone?'checked':''} onchange="window.app.toggleGoal('intellec','codingDone',this.checked,'in_3')"/> Completed</label>`)}
+        ${gCard('4. JLPT training (≥45m/mo)', `${i.jlptMin} / 45 min`, i.jlptMin >= 45, cat.color, 'in_4', `<div style="display:flex;gap:6px;"><input id="in-jl" type="number" value="${i.jlptMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('intellec','jlptMin','in-jl','in_4')">Save</button></div>`)}
+        ${gCard('5. Write / translate (tri)', '1 chapter or song', i.writeTri, cat.color, 'in_5', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${i.writeTri?'checked':''} onchange="window.app.toggleGoal('intellec','writeTri',this.checked,'in_5')"/> Completed</label>`)}
+        ${gCard('6. Brainstorm (weekly)', '1+ idea', i.brainstorm, cat.color, 'in_6', `<div style="display:flex;justify-content:space-between;align-items:center;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${i.brainstorm?'checked':''} onchange="window.app.toggleGoal('intellec','brainstorm',this.checked,'in_6')"/> Done</label><a class="btn btn-sm btn-cyan" href="${LINKS.brainstorm}" target="_blank" rel="noopener">↗ Brainstorm Doc</a></div>`)}
+        ${gCard('7. Voice training (masc)', 'Weekly exercise', i.voiceDone, cat.color, 'in_7', `<div style="display:flex;align-items:center;gap:10px;"><div class="anim-ex">${poseSVG('neck')}</div><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${i.voiceDone?'checked':''} onchange="window.app.toggleGoal('intellec','voiceDone',this.checked,'in_7')"/> Done</label></div>`)}
+        ${gCard('8. Drawing (counter)', `${i.drawings} drawings`, i.drawings >= 1, cat.color, 'in_8', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('intellec','drawings',1,'in_8')">+1</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('intellec','drawings',-1,'in_8')">-1</button></div>`)}
+        ${gCard('9. Foreign music (≥15m)', `${i.foreignMusicMin} / 15 min`, i.foreignMusicMin >= 15, cat.color, 'in_9', `<div style="display:flex;gap:6px;"><input id="in-fm" type="number" value="${i.foreignMusicMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('intellec','foreignMusicMin','in-fm','in_9')">Save</button></div>`)}
+      </div>`;
+    } else if (catId === 'pro') {
+      const pr = p.pro;
+      const va = `${VOICE_ATTRS.age[new Date().getDate()%5]} · ${VOICE_ATTRS.energy[new Date().getDate()%5]} · ${VOICE_ATTRS.quirk[new Date().getDate()%5]}`;
+      inner = `<div class="grid g-3">
+        ${gCard('1. Company project (≥3h/wk)', `${pr.companyMin} / 180 min`, pr.companyMin >= 180, cat.color, 'pr_1', `<div style="display:flex;gap:6px;"><input id="pr-co" type="number" value="${pr.companyMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('pro','companyMin','pr-co','pr_1')">Save</button></div>`)}
+        ${gCard('2. New game ideas (2/yr)', `${pr.gameIdeas} finished`, pr.gameIdeas >= 2 || state.oneOffs.gameIdeasDone >= 2, cat.color, 'pr_2', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('pro','gameIdeas',1,'pr_2')">+1</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('pro','gameIdeas',-1,'pr_2')">-1</button></div>`)}
+        ${gCard('3. Launch website (one-off)', 'Unlocks Aydian Outfit', pr.website || state.oneOffs.website, cat.color, 'pr_3', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${state.oneOffs.website?'checked':''} onchange="window.app.toggleOneOff('website',this.checked,'pr_3')"/> Launched!</label>`)}
+        ${gCard('4. Voice acting casting', `${pr.castings} this month`, pr.castings >= 1, cat.color, 'pr_4', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('pro','castings',1,'pr_4')">+1</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('castings','Castings Library')">Library</button></div>`)}
+        ${gCard('5. Game Prototype (one-off)', 'Unlocks Aydian Outfit', pr.prototype || state.oneOffs.prototype, cat.color, 'pr_5', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${state.oneOffs.prototype?'checked':''} onchange="window.app.toggleOneOff('prototype',this.checked,'pr_5')"/> Built!</label>`)}
+        ${gCard('6. Character voice (weekly)', va, pr.charVoice, cat.color, 'pr_6', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${pr.charVoice?'checked':''} onchange="window.app.toggleGoal('pro','charVoice',this.checked,'pr_6')"/> Recorded</label>`)}
+        ${gCard('7. Voice portfolio', 'Update weekly', pr.portfolio, cat.color, 'pr_7', `<div style="display:flex;gap:6px;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${pr.portfolio?'checked':''} onchange="window.app.toggleGoal('pro','portfolio',this.checked,'pr_7')"/> Updated</label><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('portfolio','Voice Portfolio')">Portfolio</button></div>`)}
+        ${gCard('8. Clients (1+/yr one-off)', 'Unlocks Aydian Outfit', pr.clients >= 1 || state.oneOffs.clients, cat.color, 'pr_8', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${state.oneOffs.clients?'checked':''} onchange="window.app.toggleOneOff('clients',this.checked,'pr_8')"/> Acquired!</label>`)}
+        ${gCard('9. Ads sources (3 sources)', `${pr.ads} / 3`, pr.ads >= 3 || state.oneOffs.ads, cat.color, 'pr_9', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('pro','ads',1,'pr_9')">+1</button><button class="btn btn-sm btn-cyan" onclick="window.app.openLib('ads','Ads Sources Library')">Library</button></div>`)}
+      </div>`;
+    } else if (catId === 'body') {
+      const b = p.body;
+      inner = `<div class="grid g-3">
+        ${gCard('1. Hair routine', `Last done: ${b.hairLast || 'Never'}`, b.hairDone, cat.color, 'bd_1', `<button class="btn btn-sm btn-win" onclick="window.app.markHair()">Mark Done Today</button>`)}
+        ${gCard('2. Make up (≥2/wk)', `${b.makeup} / 2`, b.makeup >= 2, cat.color, 'bd_2', `<div style="display:flex;gap:6px;"><button class="btn btn-sm btn-win" onclick="window.app.bump('body','makeup',1,'bd_2')">+1</button><button class="btn btn-sm btn-danger" onclick="window.app.bump('body','makeup',-1,'bd_2')">-1</button></div>`)}
+        ${gCard('3. Original clothes (wk)', `${(b.outfitChecks||[]).filter(Boolean).length}/7 days`, (b.outfitChecks||[]).some(Boolean), cat.color, 'bd_3', `<div style="display:flex;gap:4px;flex-wrap:wrap;">${['M','T','W','T','F','S','S'].map((d,i)=>`<label class="badge" style="cursor:pointer;"><input type="checkbox" ${b.outfitChecks[i]?'checked':''} onchange="window.app.toggleOutfit(${i},this.checked)"/>${d}</label>`).join('')}</div>`)}
+        ${gCard('4. Nail art (semester)', 'Once per semester', b.nailArt, cat.color, 'bd_4', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${b.nailArt?'checked':''} onchange="window.app.toggleGoal('body','nailArt',this.checked,'bd_4')"/> Done</label>`)}
+        ${gCard('5. New clothes (≥60m/mo)', `${b.newClothesMin} / 60 min`, b.newClothesMin >= 60, cat.color, 'bd_5', `<div style="display:flex;gap:6px;"><input id="bd-nc" type="number" value="${b.newClothesMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('body','newClothesMin','bd-nc','bd_5')">Save</button></div>`)}
+        ${gCard('6. Alter update (mo)', 'Character sheets', b.alterDone, cat.color, 'bd_6', `<div style="display:flex;justify-content:space-between;align-items:center;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${b.alterDone?'checked':''} onchange="window.app.toggleGoal('body','alterDone',this.checked,'bd_6')"/> Updated</label><a class="btn btn-sm btn-cyan" href="${LINKS.alters}" target="_blank" rel="noopener">↗ Alter update Drive</a></div>`)}
+        ${gCard('7. Masc hack (24 rotating)', MASC_HACKS[b.mascIdx % MASC_HACKS.length], b.mascDone, cat.color, 'bd_7', `<div style="display:flex;gap:6px;"><label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${b.mascDone?'checked':''} onchange="window.app.toggleGoal('body','mascDone',this.checked,'bd_7')"/> Tried</label><button class="btn btn-sm" onclick="window.app.nextMasc()">Next</button></div>`)}
+        ${gCard('8. New styles (≥60m/mo)', `${b.newStylesMin} / 60 min`, b.newStylesMin >= 60, cat.color, 'bd_8', `<div style="display:flex;gap:6px;"><input id="bd-ns" type="number" value="${b.newStylesMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('body','newStylesMin','bd-ns','bd_8')">Save</button></div>`)}
+        ${gCard('9. Clean accessories', 'Weekly', b.cleanAcc, cat.color, 'bd_9', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${b.cleanAcc?'checked':''} onchange="window.app.toggleGoal('body','cleanAcc',this.checked,'bd_9')"/> Done</label>`)}
+      </div>`;
+    } else if (catId === 'social') {
+      const s = p.social;
+      const catTot = (s.catLogs || []).reduce((a, b) => a + b.min, 0);
+      const smTot = (s.socialLogs || []).reduce((a, b) => a + b.min, 0);
+      const prod = (s.phoneLogs || []).filter(l => l.group === 'Productive').reduce((a, b) => a + b.min, 0);
+      const unprod = (s.phoneLogs || []).filter(l => l.group === 'Unproductive').reduce((a, b) => a + b.min, 0);
+      inner = `<div class="grid g-3">
+        ${gCard('1. Cats (≥15m/day)', `Total: ${catTot} min`, catTot >= 15, cat.color, 'so_1', `
+          <div style="display:flex;gap:4px;"><select id="ct-cat" style="flex:1"><option>Play</option><option>Cuddle</option></select><input id="ct-min" type="number" value="15" style="width:56px"/><button class="btn btn-sm btn-win" onclick="window.app.logCat()">+</button></div>
+          ${(s.catLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.cat}: ${l.min}m</span><button class="btn btn-sm btn-danger" onclick="window.app.delCat(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('2. Roommate activity', `Last: ${s.roommateActivity || 'None'} (${s.roommateDate || '—'})`, Boolean(s.roommateActivity), cat.color, 'so_2', `<div style="display:flex;gap:4px;"><input id="rm-act" placeholder="Activity..." value="${s.roommateActivity||''}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.saveRoommate()">Save</button></div>`)}
+        ${gCard('3. Talk (≥30m/wk)', `${s.talkMin} / 30 min`, s.talkMin >= 30, cat.color, 'so_3', `<div style="display:flex;gap:6px;"><input id="so-tk" type="number" value="${s.talkMin}" style="flex:1"/><button class="btn btn-sm btn-win" onclick="window.app.setNum('social','talkMin','so-tk','so_3')">Save</button></div>`)}
+        ${gCard('4. Social media (≤60m/d)', `Total: ${smTot} / 60 min`, smTot > 0 && smTot <= 60, cat.color, 'so_4', `
+          <div style="display:flex;gap:4px;"><select id="sm-cat" style="flex:1"><option>Instagram</option><option>YouTube Shorts</option></select><input id="sm-min" type="number" value="20" style="width:56px"/><button class="btn btn-sm btn-win" onclick="window.app.logSocial()">+</button></div>
+          ${(s.socialLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.cat}: ${l.min}m</span><button class="btn btn-sm btn-danger" onclick="window.app.delSocial(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('5. Phone screen time', `Prod ${prod}m vs Unprod ${unprod}m`, prod > unprod && prod > 0, cat.color, 'so_5', `
+          <div style="display:flex;gap:4px;"><select id="pt-cat" style="flex:1"><option value="Productive:Work">Prod · Work</option><option value="Productive:Adm">Prod · Adm</option><option value="Productive:Reading">Prod · Reading</option><option value="Unproductive:Games">Unprod · Games</option><option value="Unproductive:Socials">Unprod · Socials</option><option value="Unproductive:Other">Unprod · Other</option></select><input id="pt-min" type="number" value="20" style="width:52px"/><button class="btn btn-sm btn-win" onclick="window.app.logPhone()">+</button></div>
+          ${(s.phoneLogs||[]).slice(0,3).map((l,i)=>`<div class="log-item"><span>${l.group} · ${l.sub}: ${l.min}m</span><button class="btn btn-sm btn-danger" onclick="window.app.delPhone(${i})">×</button></div>`).join('')}
+        `)}
+        ${gCard('6. Outing (trimester)', 'Family or friends', s.outing, cat.color, 'so_6', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${s.outing?'checked':''} onchange="window.app.toggleGoal('social','outing',this.checked,'so_6')"/> Done</label>`)}
+        ${gCard('7. Call for news (wk)', 'Once or more', s.call, cat.color, 'so_7', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${s.call?'checked':''} onchange="window.app.toggleGoal('social','call',this.checked,'so_7')"/> Called</label>`)}
+        ${gCard('8. Movie night (trimester)', 'Once or more', s.movieNight, cat.color, 'so_8', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${s.movieNight?'checked':''} onchange="window.app.toggleGoal('social','movieNight',this.checked,'so_8')"/> Done</label>`)}
+        ${gCard('9. Ary managed (daily)', 'Daily check', s.aryManaged, cat.color, 'so_9', `<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" ${s.aryManaged?'checked':''} onchange="window.app.toggleGoal('social','aryManaged',this.checked,'so_9')"/> Managed</label>`)}
+      </div>`;
+    }
+
+    return `
+      <div class="card ${sc.isWin ? 'win' : ''}" style="border-left:4px solid ${cat.color}; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div><h2>${cat.icon} ${cat.name}</h2><p style="font-size:12px; color:var(--muted);">9 smaller goals · Period: ${state.activePeriod} (${getTrimesterLabel(state.activePeriod)})</p></div>
+        <span class="badge ${sc.isWin ? 'win' : ''}" style="font-size:12px; padding:4px 10px;">${sc.wins}/9 · ${sc.pct}%</span>
+      </div>
+      ${inner}
+    `;
+  }
+
+  function viewRadar() {
+    const groups = [
+      { title: '🔴 Resets Daily (Tonight)', items: ['Amount drunk (≥200ml water)', 'Steps (≥5,000)', 'Meals (≥2)', 'Posture (≥3)', 'Period check', 'Ary managed', 'Social media (≤60m)', 'Phone screen time'] },
+      { title: '🟠 Resets Weekly (Sunday)', items: ['Sleep (≥7h × 3)', 'Reading (≥4h)', 'Music (≥5h)', 'Anime (≥1h)', 'Vacuum (≥3)', 'Company project (≥3h)', 'Voice training', 'Character voice'] },
+      { title: '🟡 Resets Monthly', items: ['Make 700€', 'Save 100€', 'Invest 20€', 'Groceries ≤80€', 'JLPT (≥45m)', 'Voice acting casting', 'Sort emails (≥2h)', 'Alter update'] },
+      { title: '🔵 Resets Trimester / Year', items: ['Write/translate (T1)', 'Throw/Sell (T1)', 'Outing (T1)', 'Movie night (T1)', 'Launch website (2027)', 'Game Prototype (2027)', 'Clients (2027)'] }
+    ];
+    return `<div class="card"><h2>⏳ Expiring Soon Radar</h2><p style="font-size:12px;color:var(--muted);">Quick priority view grouped by reset window so you can pick the most urgent task first.</p></div>
+      <div class="grid g-2">${groups.map(g => `<div class="card"><h3 style="font-size:14px;margin-bottom:8px;">${g.title}</h3>${g.items.map(i=>`<div class="log-item"><span>• ${i}</span></div>`).join('')}</div>`).join('')}</div>`;
+  }
+
+  function viewHistory() {
+    const rows = MONTHS.map((m, idx) => {
+      const p = state.periods[m] || makeEmptyPeriod();
+      const catWins = CATEGORIES.filter(c => calcCategoryWins(c.id, p).isWin).length;
+      const pct = Math.round((catWins / 9) * 100);
+      const hab = calcHabitsRate(p);
+      return { m, name: MONTH_NAMES[idx], catWins, pct, habPct: hab.pct };
+    });
+    return `
+      <div class="card">
+        <h2>📅 2027 History & Year Recap</h2>
+        <p style="font-size:12px;color:var(--muted);">Click any month card to switch to it and inspect or log entries.</p>
+        <svg width="100%" height="140" style="margin-top:12px;background:rgba(7,10,26,0.6);border-radius:12px;border:1px solid var(--border);">
+          <line x1="0" y1="35" x2="100%" y2="35" stroke="#10b981" stroke-dasharray="4,3" stroke-width="1"/>
+          ${rows.map((r, i) => {
+            const x = 4 + i * 8;
+            const h = Math.max(4, Math.round(r.pct * 0.9));
+            return `<rect x="${x}%" y="${115 - h}" width="5.2%" height="${h}" rx="3" fill="${r.pct>=75?'#10b981':'#8b5cf6'}"/>
+              <text x="${x+2.6}%" y="132" text-anchor="middle" fill="#94a3b8" font-size="9">${r.name}</text>`;
+          }).join('')}
+        </svg>
+      </div>
+      <div class="grid g-4">
+        ${rows.map(r => `
+          <div class="card ${r.pct >= 75 ? 'win' : ''}" style="cursor:pointer;" onclick="window.app.switchPeriod('${r.m}')">
+            <div style="display:flex;justify-content:space-between;"><strong>${r.name} 2027</strong><span class="badge ${r.pct>=75?'win':''}">${r.pct}%</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">Goals ≥75%: ${r.catWins}/9<br/>Habits rate: ${r.habPct}%</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function viewAchievements() {
+    const st = getAydianStats();
+    const list = [
+      { t: 'First Step', d: 'Earn any XP across any goal', ok: st.totalXP > 0 },
+      { t: 'XP Hunter', d: 'Reach 500 Total XP', ok: st.totalXP >= 500 },
+      { t: 'Mastery Seed', d: 'Get 1 goal to Skill Level 10', ok: st.lv10Count >= 1 },
+      { t: 'Aydian Ascension', d: 'Reach Aydian Character Level 2 (3 goals at Lv.10)', ok: st.level >= 2 },
+      { t: 'One-Off Pioneer', d: 'Complete Launch Website, Prototype, or Clients', ok: state.oneOffs.website || state.oneOffs.prototype || state.oneOffs.clients }
+    ];
+    return `<div class="card"><h2>🏆 Achievements Trophy Gallery</h2><p style="font-size:12px;color:var(--muted);">Aydian gains +1 Level every 3 goals reaching Skill Lv.10.</p></div>
+      <div class="grid g-3">${list.map(a => `<div class="card ${a.ok?'win':''}"><strong>${a.ok?'🏅':'🔒'} ${a.t}</strong><p style="font-size:12px;color:var(--muted);margin-top:4px;">${a.d}</p></div>`).join('')}</div>`;
+  }
+
+  function viewWardrobe() {
+    const st = getAydianStats();
+    const ctx = getUnlockContext();
+    const groups = [
+      { key: 'outfits', field: 'outfit', title: 'Outfits (One-off Goals / Lv.)' },
+      { key: 'hairs', field: 'hair', title: 'Hairstyles (Monthly·Tri·Sem / Lv.)' },
+      { key: 'effects', field: 'effect', title: 'Animation Effects (Monthly·Tri·Sem / Lv.)' },
+      { key: 'slimeFaces', field: 'slimeFace', title: 'Slime Expressions (Mini Blue Slime)' },
+      { key: 'accessories', field: 'acc', title: 'Accessories (Weekly Goals)' },
+      { key: 'palettes', field: 'palette', title: 'Color Palettes (Daily Wins)' }
+    ];
+    return `
+      <div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        ${renderAydianSVG(140)}
+        <div>
+          <h2>👑 Aydian's Wardrobe</h2>
+          <p style="font-size:12px;color:var(--muted);">
+            Lv.${st.level} · One-offs: <strong>${ctx.oneOffWins}</strong> · Monthly/Tri/Sem: <strong>${ctx.monthlyTriSemWins}</strong> · Weekly: <strong>${ctx.weeklyWins}</strong> · Daily: <strong>${ctx.dailyWins}</strong>
+          </p>
+          <p style="font-size:11px;color:#94a3b8;margin-top:4px;">All items are strictly locked until you meet their unlock condition. Rolling back a goal auto-reverts equipped items.</p>
+        </div>
+      </div>
+      <div class="grid g-2">
+        ${groups.map(grp => `
+          <div class="card">
+            <h3 style="font-size:14px;margin-bottom:8px;">${grp.title}</h3>
+            ${WARDROBE[grp.key].map(it => {
+              const unlocked = Boolean(it.check(ctx));
+              const active = unlocked && state.wardrobe[grp.field] === it.id;
+              const safeReq = String(it.req).replace(/'/g, "\\'");
+              return `<div class="check-row wardrobe-item ${unlocked ? '' : 'locked'}" ${unlocked ? '' : `onclick="window.app.lockedToast('${safeReq}')"`}>
+                <span>
+                  <strong>${unlocked ? '' : '🔒 '}${it.name}</strong>
+                  <span style="font-size:10px;color:var(--muted);display:block;">${unlocked ? (it.req === 'Starter' ? 'Starter Item' : 'Unlocked ✓') : '🔒 ' + it.req}</span>
+                </span>
+                ${unlocked
+                  ? `<button class="btn btn-sm ${active ? 'btn-win' : ''}" onclick="window.app.equip('${grp.field}','${it.id}')">${active ? 'Equipped' : 'Equip'}</button>`
+                  : `<button class="btn btn-sm" disabled aria-disabled="true" onclick="event.stopPropagation();window.app.lockedToast('${safeReq}')">🔒 Locked</button>`
+                }
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderView() {
+    enforceWardrobeLocks();
+    const root = document.getElementById('view-root');
+    if (!root) return;
+    try {
+      if (activeView === 'dashboard') root.innerHTML = viewDashboard();
+      else if (activeView === 'habits') root.innerHTML = viewHabits();
+      else if (activeView === 'radar') root.innerHTML = viewRadar();
+      else if (activeView === 'history') root.innerHTML = viewHistory();
+      else if (activeView === 'achievements') root.innerHTML = viewAchievements();
+      else if (activeView === 'wardrobe') root.innerHTML = viewWardrobe();
+      else root.innerHTML = viewCategory(activeView);
+    } catch (err) {
+      root.innerHTML = `<div class="card"><h3 style="color:#fda4af;">Render Error Recovered</h3><p style="font-size:12px;color:var(--muted);">${err.message}</p></div>`;
+    }
+    renderNav();
+  }
+
+  function populatePeriodSelect() {
+    const sel = document.getElementById('period-select');
+    if (!sel) return;
+    sel.innerHTML = MONTHS.map((m, i) => `<option value="${m}" ${m === state.activePeriod ? 'selected' : ''}>${FULL_MONTHS[i]} 2027</option>`).join('');
+    safeSetText('trimester-badge', getTrimesterLabel(state.activePeriod));
+  }
+
+  function updateLockBtn() {
+    const btn = document.getElementById('lock-btn');
+    if (!btn) return;
+    btn.textContent = state.rolloverLocked ? '🔒 Rollover Locked' : '🔓 Rollover Unlocked';
+    btn.style.borderColor = state.rolloverLocked ? 'rgba(16,185,129,0.55)' : 'rgba(245,158,11,0.6)';
+  }
+
+  // Modal & Libraries
+  function openModal(title, html) {
+    safeSetText('modal-title', title);
+    const body = document.getElementById('modal-body');
+    if (body) body.innerHTML = html;
+    const m = document.getElementById('modal');
+    if (m) m.classList.add('open');
+  }
+
+  function closeModal() {
+    const m = document.getElementById('modal');
+    if (m) m.classList.remove('open');
+  }
+
+  function openStorageModal() {
+    const kb = getStorageKB();
+    openModal('🛡️ Storage Health & Backup', `
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-weight:700;color:${storageHealth.ok?'#6ee7b7':'#fda4af'};margin-bottom:6px;">
+          ${storageHealth.ok ? '● localStorage is Healthy & Active' : '● Storage Warning / Blocked'}
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          Last saved: <strong style="color:#fff;">${storageHealth.lastSaved || 'Session start'}</strong><br/>
+          Space used: <strong style="color:#a5f3fc;">${kb} KB</strong><br/>
+          Rollover Lock: <strong>${state.rolloverLocked ? 'Locked (safe)' : 'Unlocked'}</strong>
+          ${storageHealth.err ? `<div style="color:#fda4af;margin-top:4px;">${storageHealth.err}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="window.app.runTestSave()">Test Save</button>
+        <button class="btn btn-win" onclick="window.app.exportBackup()">↓ Export JSON</button>
+        <label class="btn btn-cyan" style="cursor:pointer;">↑ Import JSON<input type="file" accept=".json" style="display:none;" onchange="window.app.importBackup(event)"/></label>
+      </div>
+    `);
+  }
+
+  function openMeasGuide() {
+    openModal('📏 Safe Body Measurement Guide', `
+      <div style="font-size:12px;line-height:1.6;color:#cbd5e1;">
+        <p><strong>Height & Weight:</strong> Measure in the morning before eating, standing relaxed.</p>
+        <p><strong>Neck / Chest / Waist / Hips:</strong> Tape flat against skin, not pulling tight (EDS-friendly breathing).</p>
+        <p><strong>Arms & Thighs:</strong> Mid-point between shoulder/elbow and hip/knee, relaxed.</p>
+      </div>
+    `);
+  }
+
+  function openLib(key, title) {
+    const items = state.libraries[key] || [];
+    openModal(title, `
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="lib-in" placeholder="Add title / project / URL..." style="flex:1"/>
+        <button class="btn btn-sm btn-win" onclick="window.app.addLib('${key}','${title}')">+ Add</button>
+      </div>
+      ${items.length ? items.map((it,i)=>`<div class="log-item"><span>${it}</span><button class="btn btn-sm btn-danger" onclick="window.app.delLib('${key}','${title}',${i})">×</button></div>`).join('') : `<p style="font-size:12px;color:var(--muted);">No entries yet.</p>`}
+    `);
+  }
+
+  // Backup
+  function exportBackup() {
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `2027_galaxy_rpg_backup_${state.activePeriod}.json`;
+      a.click();
+      toast('JSON Backup exported!', '#10b981');
+    } catch (err) { toast('Export failed: ' + err.message, '#f43f5e'); }
+  }
+
+  function importBackup(e) {
+    try {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result));
+          if (!parsed || !parsed.periods) throw new Error('Invalid backup format');
+          state = Object.assign(makeInitialState(), parsed);
+          saveState();
+          populatePeriodSelect();
+          renderView();
+          toast('Backup restored successfully!', '#10b981');
+        } catch (err) { toast('Invalid JSON: ' + err.message, '#f43f5e'); }
+      };
+      reader.readAsText(file);
+    } catch (_) {}
+  }
+
+  // Starfield
+  function initStars() {
+    try {
+      const c = document.getElementById('starfield');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      let stars = [];
+      const resize = () => {
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        stars = Array.from({ length: 95 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.4 + 0.3, a: Math.random(), da: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1) }));
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      const tick = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        stars.forEach(s => {
+          s.a += s.da;
+          if (s.a > 1 || s.a < 0.15) s.da *= -1;
+          ctx.fillStyle = `rgba(226,232,240,${s.a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      };
+      tick();
+    } catch (_) {}
+  }
+
+  // Public API
+  window.toggleSidebar = () => { const s = document.getElementById('sidebar'); if (s) s.classList.toggle('open'); };
+  window.switchPeriod = v => window.app.switchPeriod(v);
+  window.toggleRolloverLock = () => window.app.toggleRolloverLock();
+  window.openStorageModal = openStorageModal;
+  window.closeModal = closeModal;
+  window.exportBackup = exportBackup;
+  window.importBackup = importBackup;
+  window.navigate = v => window.app.navigate(v);
+
+  window.app = {
+    navigate(v) {
+      activeView = v;
+      const s = document.getElementById('sidebar');
+      if (s) s.classList.remove('open');
+      renderView();
+    },
+    switchPeriod(ym) {
+      if (state.rolloverLocked && ym !== state.activePeriod) {
+        toast('Rollover is locked! Click 🔒 to switch months.', '#f59e0b');
+        populatePeriodSelect();
+        return;
+      }
+      state.activePeriod = ym;
+      if (!state.periods[ym]) state.periods[ym] = makeEmptyPeriod();
+      saveState();
+      populatePeriodSelect();
+      renderView();
+    },
+    toggleRolloverLock() {
+      state.rolloverLocked = !state.rolloverLocked;
+      saveState();
+      updateLockBtn();
+      toast(state.rolloverLocked ? 'Period-Rollover Locked' : 'Period-Rollover Unlocked', state.rolloverLocked ? '#10b981' : '#f59e0b');
+    },
+    runTestSave() {
+      const ok = testStorage();
+      if (ok) saveState();
+      openStorageModal();
+      toast(ok ? 'Test Save Passed!' : 'Storage Blocked!', ok ? '#10b981' : '#f43f5e');
+    },
+    exportBackup,
+    importBackup,
+    openMeasGuide,
+    openLib,
+    addLib(key, title) {
+      const el = document.getElementById('lib-in');
+      const val = el && el.value.trim();
+      if (!val) return;
+      state.libraries[key].unshift(val);
+      saveState();
+      openLib(key, title);
+    },
+    delLib(key, title, idx) {
+      state.libraries[key].splice(idx, 1);
+      saveState();
+      openLib(key, title);
+    },
+    toggleHabit(key, checked) {
+      getPeriod().habits[key] = checked;
+      addXP(`hab_${key}`, checked ? 15 : -15);
+      renderView();
+    },
+    toggleGoal(cat, field, checked, sk) {
+      getPeriod()[cat][field] = checked;
+      addXP(sk, checked ? 40 : -40);
+      renderView();
+    },
+    toggleOneOff(field, checked, sk) {
+      state.oneOffs[field] = checked;
+      addXP(sk, checked ? 150 : -150);
+      renderView();
+    },
+    setNum(cat, field, inputId, sk) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const val = Math.max(0, Number(el.value) || 0);
+      const old = Number(getPeriod()[cat][field] || 0);
+      getPeriod()[cat][field] = val;
+      if (val !== old) addXP(sk, val > old ? 25 : -25);
+      renderView();
+    },
+    setText(cat, field, val) {
+      getPeriod()[cat][field] = val;
+      saveState();
+    },
+    bump(cat, field, delta, sk) {
+      const p = getPeriod()[cat];
+      const next = Math.max(0, Number(p[field] || 0) + delta);
+      if (next !== p[field]) {
+        p[field] = next;
+        addXP(sk, delta > 0 ? 30 : -30);
+        renderView();
+      }
+    },
+    setSaleStatus(v) {
+      getPeriod().financial.saleStatus = v;
+      addXP('fin_6', v === 'not_done' ? -30 : 30);
+      renderView();
+    },
+    logDrink() {
+      const cat = document.getElementById('d-cat').value;
+      const amt = Math.max(0, Number(document.getElementById('d-amt').value) || 0);
+      if (amt <= 0) return;
+      const ph = getPeriod().physical;
+      if (cat === 'water') ph.waterMl += amt;
+      else if (cat === 'juice') ph.juiceMl += amt;
+      else ph.sodaMl += amt;
+      ph.drinkLogs.unshift({ cat, amt });
+      addXP('ph_1', cat === 'water' ? 20 : 5);
+      renderView();
+    },
+    delDrink(i) {
+      const ph = getPeriod().physical;
+      const l = ph.drinkLogs.splice(i, 1)[0];
+      if (!l) return;
+      if (l.cat === 'water') ph.waterMl = Math.max(0, ph.waterMl - l.amt);
+      else if (l.cat === 'juice') ph.juiceMl = Math.max(0, ph.juiceMl - l.amt);
+      else ph.sodaMl = Math.max(0, ph.sodaMl - l.amt);
+      addXP('ph_1', l.cat === 'water' ? -20 : -5);
+      renderView();
+    },
+    toggleStretch(i, c) {
+      getPeriod().physical.stretchChecks[i] = c;
+      addXP('ph_2', c ? 15 : -15);
+      renderView();
+    },
+    logMeal() {
+      const cat = document.getElementById('m-cat').value;
+      const ph = getPeriod().physical;
+      if (cat === 'home') ph.mealsHome++; else if (cat === 'resto') ph.mealsResto++; else ph.mealsFast++;
+      ph.mealLogs.unshift({ cat });
+      addXP('ph_4', 20);
+      renderView();
+    },
+    delMeal(i) {
+      const ph = getPeriod().physical;
+      const l = ph.mealLogs.splice(i, 1)[0];
+      if (!l) return;
+      if (l.cat === 'home') ph.mealsHome = Math.max(0, ph.mealsHome - 1);
+      else if (l.cat === 'resto') ph.mealsResto = Math.max(0, ph.mealsResto - 1);
+      else ph.mealsFast = Math.max(0, ph.mealsFast - 1);
+      addXP('ph_4', -20);
+      renderView();
+    },
+    logSleep() {
+      const bed = document.getElementById('sl-bed').value;
+      const wake = document.getElementById('sl-wake').value;
+      if (!bed || !wake) return;
+      let [bh, bm] = bed.split(':').map(Number);
+      let [wh, wm] = wake.split(':').map(Number);
+      let b = bh * 60 + bm, w = wh * 60 + wm;
+      if (w <= b) w += 1440;
+      const durHrs = (w - b) / 60;
+      getPeriod().physical.sleepLogs.unshift({ bed, wake, durHrs });
+      addXP('ph_5', 30);
+      renderView();
+    },
+    delSleep(i) {
+      getPeriod().physical.sleepLogs.splice(i, 1);
+      addXP('ph_5', -30);
+      renderView();
+    },
+    setPeriodAns(a) {
+      getPeriod().physical.periodAns = a;
+      addXP('ph_7', 10);
+      renderView();
+    },
+    logPain() {
+      const cat = document.getElementById('pn-cat').value;
+      const val = Number(document.getElementById('pn-val').value) || 0;
+      getPeriod().physical.painLogs.unshift({ cat, val });
+      addXP('ph_8', 10);
+      renderView();
+    },
+    delPain(i) {
+      getPeriod().physical.painLogs.splice(i, 1);
+      addXP('ph_8', -10);
+      renderView();
+    },
+    logSeries() {
+      const cat = document.getElementById('sr-cat').value;
+      const min = Math.max(0, Number(document.getElementById('sr-min').value) || 0);
+      getPeriod().mental.seriesLogs.unshift({ cat, min });
+      addXP('mn_3', 20);
+      renderView();
+    },
+    delSeries(i) {
+      getPeriod().mental.seriesLogs.splice(i, 1);
+      addXP('mn_3', -20);
+      renderView();
+    },
+    toggleRhythm(i, c) {
+      getPeriod().physevo.rhythmChecks[i] = c;
+      addXP('pe_9', c ? 15 : -15);
+      renderView();
+    },
+    toggleBossWeek() {
+      getPeriod().physevo.rhythmBossWeek = !getPeriod().physevo.rhythmBossWeek;
+      saveState();
+      renderView();
+    },
+    saveLang() {
+      const i = getPeriod().intellec;
+      i.langListenMin = Math.max(0, Number(document.getElementById('in-ll').value) || 0);
+      i.langInteractMin = Math.max(0, Number(document.getElementById('in-li').value) || 0);
+      addXP('in_2', 25);
+      renderView();
+    },
+    startTimer() {
+      if (codingTimer.running) return;
+      codingTimer.running = true;
+      codingTimer.id = setInterval(() => {
+        getPeriod().intellec.codingSec++;
+        saveState();
+        if (activeView === 'intellec') renderView();
+      }, 1000);
+    },
+    pauseTimer() {
+      codingTimer.running = false;
+      clearInterval(codingTimer.id);
+    },
+    resetTimer() {
+      codingTimer.running = false;
+      clearInterval(codingTimer.id);
+      getPeriod().intellec.codingSec = 0;
+      saveState();
+      renderView();
+    },
+    markHair() {
+      const b = getPeriod().body;
+      b.hairDone = true;
+      b.hairLast = new Date().toLocaleDateString();
+      addXP('bd_1', 30);
+      renderView();
+    },
+    toggleOutfit(i, c) {
+      getPeriod().body.outfitChecks[i] = c;
+      addXP('bd_3', c ? 15 : -15);
+      renderView();
+    },
+    nextMasc() {
+      getPeriod().body.mascIdx = (getPeriod().body.mascIdx + 1) % MASC_HACKS.length;
+      saveState();
+      renderView();
+    },
+    logCat() {
+      const cat = document.getElementById('ct-cat').value;
+      const min = Math.max(0, Number(document.getElementById('ct-min').value) || 0);
+      getPeriod().social.catLogs.unshift({ cat, min });
+      addXP('so_1', 15);
+      renderView();
+    },
+    delCat(i) {
+      getPeriod().social.catLogs.splice(i, 1);
+      addXP('so_1', -15);
+      renderView();
+    },
+    saveRoommate() {
+      const val = document.getElementById('rm-act').value.trim();
+      const s = getPeriod().social;
+      s.roommateActivity = val;
+      s.roommateDate = val ? new Date().toLocaleDateString() : '';
+      addXP('so_2', val ? 30 : -30);
+      renderView();
+    },
+    logSocial() {
+      const cat = document.getElementById('sm-cat').value;
+      const min = Math.max(0, Number(document.getElementById('sm-min').value) || 0);
+      getPeriod().social.socialLogs.unshift({ cat, min });
+      addXP('so_4', 10);
+      renderView();
+    },
+    delSocial(i) {
+      getPeriod().social.socialLogs.splice(i, 1);
+      addXP('so_4', -10);
+      renderView();
+    },
+    logPhone() {
+      const raw = document.getElementById('pt-cat').value.split(':');
+      const min = Math.max(0, Number(document.getElementById('pt-min').value) || 0);
+      if (min <= 0) return;
+      getPeriod().social.phoneLogs.unshift({ group: raw[0], sub: raw[1], min });
+      addXP('so_5', raw[0] === 'Productive' ? 15 : -5);
+      renderView();
+    },
+    delPhone(i) {
+      const l = getPeriod().social.phoneLogs.splice(i, 1)[0];
+      if (l) addXP('so_5', l.group === 'Productive' ? -15 : 5);
+      renderView();
+    },
+    lockedToast(req) {
+      toast(`🔒 Locked — ${req}`, '#f59e0b');
+    },
+    equip(field, id) {
+      const grpMap = { outfit: 'outfits', hair: 'hairs', effect: 'effects', slimeFace: 'slimeFaces', acc: 'accessories', palette: 'palettes' };
+      const grp = grpMap[field];
+      if (!grp || !isWardrobeUnlocked(grp, id)) {
+        const item = (WARDROBE[grp] || []).find(it => it.id === id);
+        toast(`🔒 Locked — ${item ? item.req : 'Meet unlock requirement first'}`, '#f59e0b');
+        return;
+      }
+      state.wardrobe[field] = id;
+      saveState();
+      updateShimeji();
+      renderView();
+      toast('Wardrobe updated!', '#8b5cf6');
+    }
+  };
+
+  window.onload = function () {
+    initStars();
+    testStorage();
+    loadState();
+    populatePeriodSelect();
+    updateLockBtn();
+    updateStorageUI();
+    initShimejiDrag();
+    renderView();
+    updateSidebarStats();
+    const dStr = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    safeSetText('live-date-badge', `📅 ${dStr}`);
+  };
+})();
+</script>
+</body>
+</html>
